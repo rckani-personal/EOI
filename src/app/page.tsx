@@ -1,35 +1,337 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, Bookmark, Check, ChevronDown, Compass, Globe2, Heart, Menu, Search, Sparkles, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowDown, ArrowRight, Bookmark, Check, ChevronDown, Menu, Search, X } from 'lucide-react';
+import { library, categories, regions } from '@/lib/library';
 
-const stories = [
-  { id:'dance', category:'PERFORMING ARTS', title:'The stories a dancer tells with her hands', excerpt:'In Bharatanatyam, a single gesture can hold an entire world. Meet the artists keeping that language alive.', region:'Tamil Nadu', time:'8 min read', image:'photo-1508700115892-45ecd05ae2ad', color:'terracotta' },
-  { id:'weave', category:'HANDLOOM & TEXTILES', title:'A living river of silk in the hills of Assam', excerpt:'For generations, Mising weavers have carried memory into every thread of their handwoven textiles.', region:'Assam', time:'6 min read', image:'photo-1590736969955-71cc94901144', color:'green' },
-  { id:'music', category:'MUSIC', title:'Where the monsoon finds its melody', excerpt:'A journey into the seasonal ragas that have accompanied the arrival of rain for centuries.', region:'Across India', time:'5 min read', image:'photo-1516280440614-37939bbacd81', color:'indigo' },
-  { id:'temple', category:'ARCHITECTURE', title:'Carved in stone, open to the sky', excerpt:'The forgotten stepwells of Gujarat are more than feats of engineering. They are poems in stone.', region:'Gujarat', time:'11 min read', image:'photo-1606293926075-69a00dbfde81', color:'saffron' },
+const PAGE_SIZE = 24;
+
+const img = (id: string, w = 1200) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
+
+// Hero images for the static sections
+const heroImages = [
+  'photo-1508700115892-45ecd05ae2ad',
+  'photo-1590736969955-71cc94901144',
+  'photo-1516280440614-37939bbacd81',
+  'photo-1606293926075-69a00dbfde81',
 ];
-const topics = ['Classical dance','Textile traditions','Temple architecture','Folk music','Indigenous knowledge','Regional food'];
-const img=(id:string,w=1200)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 
 export default function Home() {
- const [query,setQuery]=useState(''); const [active,setActive]=useState('For you'); const [saved,setSaved]=useState<string[]>([]); const [menu,setMenu]=useState(false); const [toast,setToast]=useState(''); const [showAll,setShowAll]=useState(false);
- useEffect(()=>{try{setSaved(JSON.parse(localStorage.getItem('ei-saved')||'[]'))}catch{setSaved([])}},[]);
- const filtered=useMemo(()=>stories.filter(s=>`${s.title} ${s.category} ${s.region} ${s.excerpt}`.toLowerCase().includes(query.toLowerCase())&&(active==='For you'||s.category.toLowerCase().includes(active.toLowerCase())||s.region.toLowerCase().includes(active.toLowerCase()))),[query,active]);
- const flash=(message:string)=>{setToast(message);window.setTimeout(()=>setToast(''),2200)};
- const toggleSave=(id:string)=>{setSaved(old=>{const next=old.includes(id)?old.filter(x=>x!==id):[...old,id];localStorage.setItem('ei-saved',JSON.stringify(next));return next;});flash(saved.includes(id)?'Removed from your magazine':'Saved to your magazine');};
- return <main>
-  <header className="topbar"><a className="brand" href="#top"><span className="brand-mark">e</span><span>expressions<span className="brand-of"> of </span>india</span></a><nav className={menu?'nav-links open':'nav-links'}><a className="nav-active" href="#top">Today</a><a href="#discover">Discover</a><a href="#regions">Regions</a><a href="#magazine">My magazine <span className="saved-count">{saved.length||''}</span></a></nav><div className="header-actions"><button className="icon-button search-open" aria-label="Focus search" onClick={()=>document.getElementById('search')?.focus()}><Search size={19}/></button><button className="language-button" onClick={()=>flash('Language options are coming soon')}>EN <ChevronDown size={13}/></button><button className="menu-button" aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}>{menu?<X size={21}/>:<Menu size={21}/>}</button></div></header>
-  <section className="hero" id="top"><div className="hero-image"/><div className="hero-shade"/><div className="hero-content"><div className="eyebrow light"><span className="eyebrow-dot"/> A WINDOW INTO INDIA</div><h1>Culture is not<br/>a thing of the past.<br/><em>It is how we live.</em></h1><p>Stories of the art, people and traditions<br className="desktop-only"/> shaping India — past, present and becoming.</p><a className="hero-cta" href="#highlights">Explore today’s stories <ArrowDown size={16}/></a></div><div className="hero-caption"><span>01 / 04</span><span>Rituals of the living world</span></div><div className="hero-vertical">A LIVING ARCHIVE OF INDIAN CULTURE</div></section>
-  <section className="intro-strip"><p><span className="intro-star">✳</span> A more thoughtful way to discover India.</p><p>Curated with care <span className="intro-divider">·</span> Rooted in place <span className="intro-divider">·</span> Always evolving</p></section>
-  <section className="content-section" id="highlights"><div className="section-heading"><div><div className="eyebrow">THE EDITORS’ SELECTION <span className="heading-rule"/></div><h2>Today, in culture</h2><p className="section-subtitle">A few things worth lingering over.</p></div><a className="text-link" href="#latest">View all stories <ArrowRight size={15}/></a></div>
-   <div className="feature-grid"><article className="feature-main"><a href="#story-dance" className="feature-photo"><img src={img('photo-1508700115892-45ecd05ae2ad')} alt="Classical Indian dancer performing on stage"/><span className="photo-index">CULTURE NOTE NO. 024</span></a><div className="story-meta"><span>PERFORMING ARTS</span><span>·</span><span>TAMIL NADU</span></div><a href="#story-dance" className="story-title-link"><h3>The stories a dancer tells<br className="desktop-only"/> with her hands</h3></a><p className="story-excerpt">In Bharatanatyam, a single gesture can hold an entire world. Meet the artists keeping that language alive.</p><div className="story-footer"><span>8 min read <i>·</i> 12 Dec 2026</span><button className="save-button" onClick={()=>toggleSave('dance')} aria-label="Save story">{saved.includes('dance')?<Check size={17}/>:<Bookmark size={17}/>}</button></div></article>
-   <div className="feature-side"><article className="side-story"><a className="side-photo" href="#story-weave"><img src={img('photo-1590736969955-71cc94901144',800)} alt="Colorful handwoven Indian textile"/><span className="photo-index">FIELD NOTES</span></a><div className="story-meta"><span>HANDLOOM & TEXTILES</span><span>·</span><span>ASSAM</span></div><a href="#story-weave"><h3>A living river of silk in the hills of Assam</h3></a><div className="story-footer"><span>6 min read <i>·</i> 11 Dec 2026</span><button className="save-button" onClick={()=>toggleSave('weave')} aria-label="Save story">{saved.includes('weave')?<Check size={17}/>:<Bookmark size={17}/>}</button></div></article>
-   <article className="quote-card"><span className="quote-mark">“</span><blockquote>Tradition is not the worship of ashes, but the preservation of fire.</blockquote><div className="quote-byline"><span className="quote-line"/> A thought to carry with you</div><span className="quote-flower">✳</span></article></div></div></section>
-  <section className="discover-band" id="discover"><div className="discover-left"><div className="eyebrow light">A COUNTRY, MANY WORLDS</div><h2>Where would you<br/>like to <em>wander?</em></h2><p>Follow a thread. Find a world.</p><a href="#regions" className="light-link">Explore by region <ArrowRight size={15}/></a></div><div className="region-cards" id="regions"><a href="#latest" className="region-card region-one" onClick={()=>{setActive('Assam');flash('Showing stories from Assam')}}><img src={img('photo-1518005020951-eccb494ad742',700)} alt="Historic Indian architecture"/><span>01 — NORTH EAST</span><strong>Assam</strong></a><a href="#latest" className="region-card region-two" onClick={()=>{setActive('Tamil Nadu');flash('Showing stories from Tamil Nadu')}}><img src={img('photo-1606293926075-69a00dbfde81',700)} alt="South Indian temple architecture"/><span>02 — SOUTH</span><strong>Tamil Nadu</strong></a><a href="#latest" className="region-card region-three" onClick={()=>{setActive('Gujarat');flash('Showing stories from Gujarat')}}><img src={img('photo-1609766418204-94cef1c6c7ed',700)} alt="Carved stone architecture in India"/><span>03 — WEST</span><strong>Gujarat</strong></a></div></section>
-  <section className="content-section latest-section" id="latest"><div className="section-heading latest-heading"><div><div className="eyebrow">A CURIOSITY, FOLLOWED <span className="heading-rule"/></div><h2>Keep wandering</h2><p className="section-subtitle">The more you follow, the more you find.</p></div><div className="search-box"><Search size={17}/><input id="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search stories, places, art…"/><kbd>↵</kbd></div></div><div className="filter-row">{['For you','Music','Dance','Architecture','Assam','Tamil Nadu','Gujarat',...(showAll?['Handloom','Performing Arts','Across India']:[])].map(t=><button key={t} className={active===t?'filter-chip active':'filter-chip'} onClick={()=>setActive(t)}>{t}</button>)}<button className="filter-more" onClick={()=>setShowAll(!showAll)}>{showAll?'Less':'More'} <ChevronDown size={14}/></button></div>
-   <div className="story-grid">{filtered.map((story)=><article className="story-card" key={story.id}><a href={`/stories/${story.id}`} className="story-card-image"><img src={img(story.image,700)} alt={story.title}/><button className="floating-save" onClick={e=>{e.preventDefault();toggleSave(story.id)}} aria-label="Save story">{saved.includes(story.id)?<Heart size={17} fill="currentColor"/>:<Bookmark size={17}/>}</button></a><div className="story-meta"><span>{story.category}</span><span>·</span><span>{story.region}</span></div><a href={`/stories/${story.id}`}><h3>{story.title}</h3></a><p className="card-excerpt">{story.excerpt}</p><div className="story-footer"><span>{story.time}</span><span className="read-mark">↗</span></div></article>)}</div>{filtered.length===0&&<div className="empty-state">No stories found for “{query || active}”. Try another search.</div>}<div className="more-stories"><button className="outline-button" onClick={()=>flash('You’re all caught up — new stories arrive daily')}>You’ve reached the end <Sparkles size={15}/></button><p>Thoughtfully gathered. Never endless.</p></div></section>
-  <section className="magazine-band" id="magazine"><div className="magazine-art"><div className="magazine-cover"><span>EXPRESSIONS<br/>OF INDIA</span><div className="cover-art">✳</div><small>A FIELD GUIDE<br/>TO THE EVERYDAY</small></div></div><div className="magazine-copy"><div className="eyebrow">YOUR PERSONAL COLLECTION</div><h2>Keep what<br/>moves <em>you.</em></h2><p>Build a magazine of the ideas, places and practices you want to return to. Your own little corner of India.</p><button className="dark-button" onClick={()=>flash(saved.length?`${saved.length} ${saved.length===1?'story':'stories'} in your magazine`:'Save a story to start your magazine')}>Open my magazine <ArrowRight size={16}/></button><span className="magazine-saved">{saved.length} {saved.length===1?'story':'stories'} saved so far</span></div></section>
-  <footer className="footer"><a className="brand footer-brand" href="#top"><span className="brand-mark">e</span><span>expressions<span className="brand-of"> of </span>india</span></a><p>A living archive of Indian culture.</p><div className="footer-links"><a href="#discover">Discover</a><a href="#regions">Regions</a><a href="#magazine">My magazine</a><button onClick={()=>flash('We’d love to hear from you: hello@expressionsofindia.in')}>Get in touch</button></div><small>MADE WITH CARE, IN INDIA <span>© 2026 EXPRESSIONS OF INDIA</span></small></footer>
-  {toast&&<div className="toast"><Check size={16}/>{toast}</div>}
- </main>
+  const [query, setQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('');
+  const [activeRegion, setActiveRegion] = useState('');
+  const [saved, setSaved] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('ei-saved') || '[]'); } catch { return []; }
+  });
+  const [menu, setMenu] = useState(false);
+  const [toast, setToast] = useState('');
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [showCatMore, setShowCatMore] = useState(false);
+  const [showRegMore, setShowRegMore] = useState(false);
+
+  const flash = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(''), 2200);
+  };
+
+  const toggleSave = (id: string) => {
+    setSaved((old) => {
+      const next = old.includes(id) ? old.filter((x) => x !== id) : [...old, id];
+      localStorage.setItem('ei-saved', JSON.stringify(next));
+      return next;
+    });
+    flash(saved.includes(id) ? 'Removed from your collection' : 'Saved to your collection');
+  };
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase();
+    return library.filter((s) => {
+      const matchesQuery = !q || `${s.title} ${s.category} ${s.region} ${s.excerpt}`.toLowerCase().includes(q);
+      const matchesCat = !activeCategory || s.category === activeCategory;
+      const matchesRegion = !activeRegion || s.region === activeRegion;
+      return matchesQuery && matchesCat && matchesRegion;
+    });
+  }, [query, activeCategory, activeRegion]);
+
+  const shown = filtered.slice(0, visible);
+  const hasMore = visible < filtered.length;
+
+  const clearFilters = () => {
+    setQuery('');
+    setActiveCategory('');
+    setActiveRegion('');
+    setVisible(PAGE_SIZE);
+  };
+
+  const visibleCats = showCatMore ? categories : categories.slice(0, 6);
+  const visibleRegs = showRegMore ? regions : regions.slice(0, 6);
+
+  return (
+    <main>
+      <header className="topbar">
+        <a className="brand" href="#top">
+          <span className="brand-mark">e</span>
+          <span>expressions<span className="brand-of"> of </span>india</span>
+        </a>
+        <nav className={menu ? 'nav-links open' : 'nav-links'}>
+          <a className="nav-active" href="#top">Home</a>
+          <a href="#library">Library</a>
+          <a href="#regions">Regions</a>
+          <a href="#magazine">My collection <span className="saved-count">{saved.length || ''}</span></a>
+        </nav>
+        <div className="header-actions">
+          <button className="icon-button search-open" aria-label="Focus search" onClick={() => document.getElementById('search')?.focus()}>
+            <Search size={19} />
+          </button>
+          <button className="menu-button" aria-label="Toggle navigation" onClick={() => setMenu(!menu)}>
+            {menu ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+      </header>
+
+      <section className="hero" id="top">
+        <div className="hero-image" />
+        <div className="hero-shade" />
+        <div className="hero-content">
+          <div className="eyebrow light"><span className="eyebrow-dot" /> A WINDOW INTO INDIA</div>
+          <h1>Culture is not<br />a thing of the past.<br /><em>It is how we live.</em></h1>
+          <p>Evergreen guides to the art, craft and traditions<br className="desktop-only" /> shaping India — past, present and becoming.</p>
+          <a className="hero-cta" href="#library">Explore the library <ArrowDown size={16} /></a>
+        </div>
+        <div className="hero-vertical">A LIVING ARCHIVE OF INDIAN CULTURE</div>
+      </section>
+
+      <section className="intro-strip">
+        <p><span className="intro-star">✳</span> A more thoughtful way to discover India.</p>
+        <p>Curated with care <span className="intro-divider">·</span> Rooted in place <span className="intro-divider">·</span> Always evolving</p>
+      </section>
+
+      <section className="content-section" id="highlights">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow">THE EDITORS' SELECTION <span className="heading-rule" /></div>
+            <h2>Featured guides</h2>
+            <p className="section-subtitle">A few threads worth following.</p>
+          </div>
+          <a className="text-link" href="#library">View all guides <ArrowRight size={15} /></a>
+        </div>
+        <div className="feature-grid">
+          <article className="feature-main">
+            <a href="/stories/dance" className="feature-photo">
+              <img src={img('photo-1508700115892-45ecd05ae2ad')} alt="Classical Indian dancer performing on stage" />
+            </a>
+            <div className="story-meta"><span>PERFORMING ARTS</span><span>·</span><span>TAMIL NADU</span></div>
+            <a href="/stories/dance" className="story-title-link">
+              <h3>The stories a dancer tells with her hands</h3>
+            </a>
+            <p className="story-excerpt">In Bharatanatyam, a single gesture can hold an entire world. Meet the artists keeping that language alive.</p>
+            <div className="story-footer">
+              <span>8 min read</span>
+              <button className="save-button" onClick={() => toggleSave('dance')} aria-label="Save story">
+                {saved.includes('dance') ? <Check size={17} /> : <Bookmark size={17} />}
+              </button>
+            </div>
+          </article>
+          <div className="feature-side">
+            <article className="side-story">
+              <a className="side-photo" href="/stories/weave">
+                <img src={img('photo-1590736969955-71cc94901144', 800)} alt="Colorful handwoven Indian textile" />
+              </a>
+              <div className="story-meta"><span>HANDLOOM & TEXTILES</span><span>·</span><span>ASSAM</span></div>
+              <a href="/stories/weave"><h3>A living river of silk in the hills of Assam</h3></a>
+              <div className="story-footer">
+                <span>6 min read</span>
+                <button className="save-button" onClick={() => toggleSave('weave')} aria-label="Save story">
+                  {saved.includes('weave') ? <Check size={17} /> : <Bookmark size={17} />}
+                </button>
+              </div>
+            </article>
+            <article className="quote-card">
+              <span className="quote-mark">"</span>
+              <blockquote>Tradition is not the worship of ashes, but the preservation of fire.</blockquote>
+              <div className="quote-byline"><span className="quote-line" /> A thought to carry with you</div>
+              <span className="quote-flower">✳</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="discover-band" id="discover">
+        <div className="discover-left">
+          <div className="eyebrow light">A COUNTRY, MANY WORLDS</div>
+          <h2>Where would you<br />like to <em>wander?</em></h2>
+          <p>Follow a thread. Find a world.</p>
+          <a href="#library" className="light-link">Explore by region <ArrowRight size={15} /></a>
+        </div>
+        <div className="region-cards" id="regions">
+          <a href="#library" className="region-card region-one" onClick={() => { setActiveRegion('Assam'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
+            <img src={img('photo-1518005020951-eccb494ad742', 700)} alt="North-East India landscape" />
+            <span>01 — NORTH EAST</span><strong>Assam</strong>
+          </a>
+          <a href="#library" className="region-card region-two" onClick={() => { setActiveRegion('Tamil Nadu'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
+            <img src={img('photo-1606293926075-69a00dbfde81', 700)} alt="South Indian temple architecture" />
+            <span>02 — SOUTH</span><strong>Tamil Nadu</strong>
+          </a>
+          <a href="#library" className="region-card region-three" onClick={() => { setActiveRegion('Gujarat'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
+            <img src={img('photo-1609766418204-94cef1c6c7ed', 700)} alt="Carved stone architecture in India" />
+            <span>03 — WEST</span><strong>Gujarat</strong>
+          </a>
+        </div>
+      </section>
+
+      <section className="content-section latest-section" id="library">
+        <div className="section-heading latest-heading">
+          <div>
+            <div className="eyebrow">EVERGREEN CULTURE GUIDES <span className="heading-rule" /></div>
+            <h2>The full library</h2>
+            <p className="section-subtitle">{library.length} guides across music, craft, food, language, architecture and more.</p>
+          </div>
+          <div className="search-box">
+            <Search size={17} />
+            <input
+              id="search"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setVisible(PAGE_SIZE); }}
+              placeholder="Search guides, places, art forms…"
+            />
+            {query && <button onClick={() => { setQuery(''); setVisible(PAGE_SIZE); }} aria-label="Clear search"><X size={15} /></button>}
+          </div>
+        </div>
+
+        <div className="filter-section">
+          <div className="filter-group">
+            <span className="filter-label">Category</span>
+            <div className="filter-row">
+              {visibleCats.map((cat) => (
+                <button
+                  key={cat}
+                  className={activeCategory === cat ? 'filter-chip active' : 'filter-chip'}
+                  onClick={() => { setActiveCategory(activeCategory === cat ? '' : cat); setVisible(PAGE_SIZE); }}
+                >
+                  {cat}
+                </button>
+              ))}
+              {categories.length > 6 && (
+                <button className="filter-more" onClick={() => setShowCatMore(!showCatMore)}>
+                  {showCatMore ? 'Less' : `+${categories.length - 6} more`} <ChevronDown size={13} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">Region</span>
+            <div className="filter-row">
+              {visibleRegs.map((reg) => (
+                <button
+                  key={reg}
+                  className={activeRegion === reg ? 'filter-chip active' : 'filter-chip'}
+                  onClick={() => { setActiveRegion(activeRegion === reg ? '' : reg); setVisible(PAGE_SIZE); }}
+                >
+                  {reg}
+                </button>
+              ))}
+              {regions.length > 6 && (
+                <button className="filter-more" onClick={() => setShowRegMore(!showRegMore)}>
+                  {showRegMore ? 'Less' : `+${regions.length - 6} more`} <ChevronDown size={13} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="results-bar">
+          <span>{filtered.length} {filtered.length === 1 ? 'guide' : 'guides'}{query || activeCategory || activeRegion ? ' found' : ' in the library'}</span>
+          {(query || activeCategory || activeRegion) && (
+            <button className="clear-filters" onClick={clearFilters}>Clear filters <X size={13} /></button>
+          )}
+        </div>
+
+        {shown.length > 0 ? (
+          <div className="story-grid">
+            {shown.map((story) => (
+              <article className="story-card" key={story.id}>
+                <a href={`/stories/${story.slug}`} className="story-card-image story-card-image--plain">
+                  <div className="story-card-bg" />
+                  <button
+                    className="floating-save"
+                    onClick={(e) => { e.preventDefault(); toggleSave(story.id); }}
+                    aria-label="Save guide"
+                  >
+                    {saved.includes(story.id) ? <Check size={17} /> : <Bookmark size={17} />}
+                  </button>
+                </a>
+                <div className="story-meta">
+                  <span>{story.category}</span><span>·</span><span>{story.region}</span>
+                </div>
+                <a href={`/stories/${story.slug}`}>
+                  <h3>{story.title}</h3>
+                </a>
+                <p className="card-excerpt">{story.excerpt}</p>
+                <div className="story-footer">
+                  <span>{story.readTime}</span>
+                  <span className="read-mark">↗</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            No guides found for "{query || activeCategory || activeRegion}".{' '}
+            <button onClick={clearFilters}>Clear filters</button>
+          </div>
+        )}
+
+        {hasMore && (
+          <div className="more-stories">
+            <button className="outline-button" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+              Load more guides ({filtered.length - visible} remaining)
+            </button>
+          </div>
+        )}
+        {!hasMore && shown.length > 0 && (
+          <div className="more-stories">
+            <p>You have reached the end of the library.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="magazine-band" id="magazine">
+        <div className="magazine-art">
+          <div className="magazine-cover">
+            <span>EXPRESSIONS<br />OF INDIA</span>
+            <div className="cover-art">✳</div>
+            <small>A FIELD GUIDE<br />TO THE EVERYDAY</small>
+          </div>
+        </div>
+        <div className="magazine-copy">
+          <div className="eyebrow">YOUR PERSONAL COLLECTION</div>
+          <h2>Keep what<br />moves <em>you.</em></h2>
+          <p>Save guides you want to return to. Your own corner of India.</p>
+          <button
+            className="dark-button"
+            onClick={() => flash(saved.length ? `${saved.length} ${saved.length === 1 ? 'guide' : 'guides'} in your collection` : 'Save a guide to start your collection')}
+          >
+            Open my collection <ArrowRight size={16} />
+          </button>
+          <span className="magazine-saved">{saved.length} {saved.length === 1 ? 'guide' : 'guides'} saved so far</span>
+        </div>
+      </section>
+
+      <footer className="footer">
+        <a className="brand footer-brand" href="#top">
+          <span className="brand-mark">e</span>
+          <span>expressions<span className="brand-of"> of </span>india</span>
+        </a>
+        <p>A living archive of Indian culture.</p>
+        <div className="footer-links">
+          <a href="#library">Library</a>
+          <a href="#regions">Regions</a>
+          <a href="#magazine">My collection</a>
+        </div>
+        <small>MADE WITH CARE, IN INDIA <span>© 2026 EXPRESSIONS OF INDIA</span></small>
+      </footer>
+
+      {toast && <div className="toast"><Check size={16} />{toast}</div>}
+    </main>
+  );
 }

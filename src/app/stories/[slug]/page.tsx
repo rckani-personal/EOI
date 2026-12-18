@@ -1,16 +1,88 @@
 import Link from 'next/link';
-import { ArrowLeft, Bookmark, Share2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import StoryActions from './story-actions';
+import { libraryBySlug } from '@/lib/library';
 
-const stories: Record<string,{category:string;region:string;title:string;excerpt:string;image:string;time:string;body:string[]}> = {
- dance:{category:'PERFORMING ARTS',region:'TAMIL NADU',title:'The stories a dancer tells with her hands',excerpt:'In Bharatanatyam, a single gesture can hold an entire world. Meet the artists keeping that language alive.',image:'photo-1508700115892-45ecd05ae2ad',time:'8 min read',body:['A hand rises, fingers turning gently inward. For a moment it is a flower, then a bird in flight, then the moon. In Bharatanatyam, the language of gesture lets a performer move between the intimate and the epic without speaking a word.','The vocabulary is known as abhinaya: expression through the face, body and hands. A dancer learns its forms over years, but the meanings are never simply mechanical. They are shaped by music, poetry, region and the particular imagination of the performer.','Today, artists across Tamil Nadu and beyond are carrying this classical form into new settings while remaining in conversation with its histories. Each performance becomes both inheritance and interpretation.']},
- weave:{category:'HANDLOOM & TEXTILES',region:'ASSAM',title:'A living river of silk in the hills of Assam',excerpt:'For generations, Mising weavers have carried memory into every thread of their handwoven textiles.',image:'photo-1590736969955-71cc94901144',time:'6 min read',body:['In villages along the Brahmaputra, weaving is part of the rhythm of everyday life. On the loom, cotton and silk become cloth for work, celebration and belonging.','Mising textiles are recognized for bold patterns and a distinctive red palette, but each cloth also carries the choices of its maker. Motifs travel through families, shift with local taste and answer the needs of a changing present.','The practice lives because it is used. Younger makers are finding new audiences for handwoven work while keeping knowledge close to the communities that sustain it.']},
- music:{category:'MUSIC',region:'ACROSS INDIA',title:'Where the monsoon finds its melody',excerpt:'A journey into the seasonal ragas that have accompanied the arrival of rain for centuries.',image:'photo-1516280440614-37939bbacd81',time:'5 min read',body:['Across Indian musical traditions, the monsoon has long invited its own sounds. Ragas associated with rain are not weather reports; they are invitations to listen for longing, renewal and the charged stillness before a storm.','The best known examples vary across gharanas and musical lineages. Their performance belongs to a living practice, where an inherited melodic framework meets the choices of a singer or instrumentalist in the moment.','When the first rains arrive, these compositions offer a way to hear the season as memory and feeling as much as landscape.']},
- temple:{category:'ARCHITECTURE',region:'GUJARAT',title:'Carved in stone, open to the sky',excerpt:'The forgotten stepwells of Gujarat are more than feats of engineering. They are poems in stone.',image:'photo-1606293926075-69a00dbfde81',time:'11 min read',body:['Stepwells gathered people around water. In arid parts of western India, their descending flights of stairs made access possible through changing seasons, while their shaded depths offered relief from heat.','Many were built with extraordinary care. Pillars, galleries and carved surfaces transformed practical infrastructure into civic architecture, joining craft, devotion and daily life.','Conservation work now asks how these spaces can remain part of public memory. Their future depends on understanding them as places people made and used, not only as monuments to photograph.']}
-};
-const image=(id:string)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1800&q=90`;
-export default async function StoryPage({params}:{params:Promise<{slug:string}>}) {
- const {slug}=await params; const story=stories[slug];
- if(!story)return <main className="not-found"><p>STORY NOT FOUND</p><h1>This page is still being gathered.</h1><Link href="/">Return to the home page <ArrowLeft size={15}/></Link></main>;
- return <main className="article-page"><header className="article-nav"><Link href="/" className="brand"><span className="brand-mark">e</span><span>expressions<span className="brand-of"> of </span>india</span></Link><Link href="/" className="back-link"><ArrowLeft size={15}/> Back to stories</Link></header><div className="article-hero"><img src={image(story.image)} alt={story.title}/><div className="article-overlay"/><div className="article-heading"><div className="eyebrow light">{story.category} <span>·</span> {story.region}</div><h1>{story.title}</h1><p>{story.excerpt}</p></div></div><div className="article-content"><div className="article-byline"><span>EXPRESSIONS OF INDIA EDITORS</span><span>18 DECEMBER 2026</span><span>{story.time}</span><StoryActions slug={slug}/></div><div className="article-body"><p className="article-label">A CULTURAL FIELD NOTE</p>{story.body.map((p,i)=><p key={i}>{p}</p>)}<aside><strong>A note on this story</strong><p>This is editorial sample content created to demonstrate the reading experience. It is not a live report or a publisher article.</p></aside><Link className="back-link bottom-back" href="/"><ArrowLeft size={15}/> Discover more stories</Link></div></div></main>
+export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+
+  // Check library first, then fall back to legacy hardcoded stories
+  const entry = libraryBySlug[slug];
+
+  if (!entry) {
+    return (
+      <main className="not-found">
+        <p>STORY NOT FOUND</p>
+        <h1>This page is still being gathered.</h1>
+        <Link href="/">Return to the home page <ArrowLeft size={15} /></Link>
+      </main>
+    );
+  }
+
+  // Related articles (up to 3)
+  const related = entry.relatedIds
+    .map((id) => libraryBySlug[id])
+    .filter(Boolean)
+    .slice(0, 3);
+
+  return (
+    <main className="article-page">
+      <header className="article-nav">
+        <Link href="/" className="brand">
+          <span className="brand-mark">e</span>
+          <span>expressions<span className="brand-of"> of </span>india</span>
+        </Link>
+        <Link href="/" className="back-link">
+          <ArrowLeft size={15} /> Back to stories
+        </Link>
+      </header>
+
+      <div className="article-hero">
+        <div className="article-hero-bg" />
+        <div className="article-overlay" />
+        <div className="article-heading">
+          <div className="eyebrow light">
+            {entry.category} <span>·</span> {entry.region}
+          </div>
+          <h1>{entry.title}</h1>
+          <p>{entry.excerpt}</p>
+        </div>
+      </div>
+
+      <div className="article-content">
+        <div className="article-byline">
+          <span>EXPRESSIONS OF INDIA</span>
+          <span>{entry.readTime}</span>
+          <StoryActions slug={slug} />
+        </div>
+
+        <div className="article-body">
+          <p className="article-label">AN EVERGREEN CULTURE GUIDE</p>
+          {entry.body.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+
+          {related.length > 0 && (
+            <aside className="related-stories">
+              <strong>Keep exploring</strong>
+              <ul>
+                {related.map((r) => (
+                  <li key={r.slug}>
+                    <Link href={`/stories/${r.slug}`}>
+                      <span className="related-cat">{r.category}</span>
+                      <span className="related-title">{r.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+
+          <Link className="back-link bottom-back" href="/">
+            <ArrowLeft size={15} /> Discover more guides
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
 }
