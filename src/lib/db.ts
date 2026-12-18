@@ -1,0 +1,18 @@
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { PrismaClient } from '@/generated/prisma/client';
+
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+function createAdapter() {
+  const directUrl = process.env.DATABASE_URL;
+  const parsed = directUrl ? new URL(directUrl) : undefined;
+  return new PrismaMariaDb({
+    host: process.env.DB_HOST || parsed?.hostname || '127.0.0.1',
+    port: Number(process.env.DB_PORT || parsed?.port || 3306),
+    user: process.env.DB_USER || decodeURIComponent(parsed?.username || 'root'),
+    password: process.env.DB_PASSWORD || decodeURIComponent(parsed?.password || 'root'),
+    database: process.env.DB_NAME || decodeURIComponent(parsed?.pathname.slice(1) || 'expressions_india'),
+    connectionLimit: 5,
+  });
+}
+export const db = globalForPrisma.prisma ?? new PrismaClient({ adapter: createAdapter() });
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db;

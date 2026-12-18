@@ -1,0 +1,406 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum UserRole {
+  READER
+  EDITOR
+  ADMIN
+}
+
+enum MagazineVisibility {
+  PRIVATE
+  UNLISTED
+  PUBLIC
+}
+
+enum ArticleStatus {
+  PENDING
+  REVIEW
+  PUBLISHED
+  REJECTED
+}
+
+enum SourceKind {
+  RSS
+  ATOM
+  API
+  INSTITUTION
+  MANUAL
+}
+
+model User {
+  id              String            @id @default(cuid())
+  email           String            @unique
+  name            String?
+  image           String?
+  passwordHash    String?
+  role            UserRole          @default(READER)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  preferences     UserPreferences?
+  accounts        AuthAccount[]
+  sessions        AuthSession[]
+  magazines       Magazine[]
+  magazineFollows MagazineFollow[]
+  bookmarks       ArticleBookmark[]
+  topicFollows    TopicFollow[]
+  history         ReadingHistory[]
+  auditEntries    AdminAuditLog[]
+}
+
+model AuthAccount {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refreshToken      String? @db.Text
+  accessToken       String? @db.Text
+  expiresAt         Int?
+  tokenType         String?
+  scope             String?
+  idToken           String? @db.Text
+  sessionState      String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model AuthSession {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserPreferences {
+  id                     String     @id @default(cuid())
+  userId                 String     @unique
+  personalizationEnabled Boolean    @default(true)
+  preferredRegionId      String?
+  preferredLanguageId    String?
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+  user                   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferredRegion        Region?    @relation(fields: [preferredRegionId], references: [id], onDelete: SetNull)
+  preferredLanguage      Language?  @relation(fields: [preferredLanguageId], references: [id], onDelete: SetNull)
+  categories             Category[]
+  topics                 Topic[]
+}
+
+model Category {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  description String?           @db.Text
+  parentId    String?
+  sortOrder   Int               @default(0)
+  parent      Category?         @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[]        @relation("CategoryTree")
+  articles    Article[]
+  topics      Topic[]
+  preferences UserPreferences[]
+
+  @@index([parentId, sortOrder])
+}
+
+model Topic {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  kind        String            @default("topic")
+  description String?           @db.Text
+  categoryId  String?
+  category    Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  articles    ArticleTag[]
+  follows     TopicFollow[]
+  preferences UserPreferences[]
+
+  @@index([kind, name])
+}
+
+model Region {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  parentId    String?
+  description String?           @db.Text
+  parent      Region?           @relation("RegionTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Region[]          @relation("RegionTree")
+  articles    Article[]
+  preferences UserPreferences[]
+
+  @@index([parentId, name])
+}
+
+model Language {
+  id          String            @id @default(cuid())
+  name        String
+  code        String            @unique
+  articles    Article[]
+  preferences UserPreferences[]
+}
+
+model Publisher {
+  id        String          @id @default(cuid())
+  name      String
+  slug      String          @unique
+  website   String?
+  createdAt DateTime        @default(now())
+  articles  Article[]
+  sources   ContentSource[]
+}
+
+model ContentSource {
+  id               String          @id @default(cuid())
+  name             String
+  url              String
+  feedUrl          String?
+  kind             SourceKind      @default(RSS)
+  isEnabled        Boolean         @default(true)
+  termsUrl         String?
+  pollIntervalMins Int             @default(360)
+  lastFetchedAt    DateTime?
+  publisherId      String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  publisher        Publisher?      @relation(fields: [publisherId], references: [id], onDelete: SetNull)
+  articleSources   ArticleSource[]
+  jobs             IngestionJob[]
+  health           SourceHealth?
+
+  @@index([isEnabled, lastFetchedAt])
+}
+
+model Article {
+  id             String             @id @default(cuid())
+  canonicalUrl   String             @unique
+  slug           String             @unique
+  title          String
+  subtitle       String?            @db.Text
+  excerpt        String?            @db.Text
+  imageUrl       String?
+  imageCredit    String?
+  author         String?
+  publishedAt    DateTime?
+  status         ArticleStatus      @default(PENDING)
+  relevanceScore Float              @default(0)
+  languageId     String?
+  regionId       String?
+  categoryId     String?
+  publisherId    String?
+  clusterId      String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  language       Language?          @relation(fields: [languageId], references: [id], onDelete: SetNull)
+  region         Region?            @relation(fields: [regionId], references: [id], onDelete: SetNull)
+  category       Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  publisher      Publisher?         @relation(fields: [publisherId], references: [id], onDelete: SetNull)
+  cluster        StoryCluster?      @relation(fields: [clusterId], references: [id], onDelete: SetNull)
+  sources        ArticleSource[]
+  tags           ArticleTag[]
+  summaries      ArticleSummary[]
+  embedding      ArticleEmbedding?
+  magazineItems  MagazineItem[]
+  bookmarks      ArticleBookmark[]
+  history        ReadingHistory[]
+  features       EditorialFeature[]
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([categoryId, publishedAt(sort: Desc)])
+  @@index([regionId, publishedAt(sort: Desc)])
+  @@index([publisherId])
+}
+
+model ArticleSource {
+  id          String        @id @default(cuid())
+  articleId   String
+  sourceId    String
+  externalId  String?
+  sourceUrl   String
+  firstSeenAt DateTime      @default(now())
+  article     Article       @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  source      ContentSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, externalId])
+  @@unique([sourceId, sourceUrl])
+  @@index([articleId])
+}
+
+model ArticleTag {
+  articleId  String
+  topicId    String
+  confidence Float   @default(1)
+  article    Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  topic      Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, topicId])
+  @@index([topicId])
+}
+
+model StoryCluster {
+  id        String    @id @default(cuid())
+  title     String
+  createdAt DateTime  @default(now())
+  articles  Article[]
+}
+
+model ArticleSummary {
+  id          String   @id @default(cuid())
+  articleId   String
+  kind        String
+  text        String   @db.Text
+  provider    String
+  model       String
+  generatedAt DateTime @default(now())
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, kind, model])
+}
+
+model ArticleEmbedding {
+  articleId String   @id
+  model     String
+  createdAt DateTime @default(now())
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  // Add a pgvector column in a follow-up migration once vector dimensions/provider are chosen.
+}
+
+model Magazine {
+  id          String             @id @default(cuid())
+  ownerId     String
+  title       String
+  slug        String
+  description String?            @db.Text
+  coverUrl    String?
+  visibility  MagazineVisibility @default(PRIVATE)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  owner       User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  items       MagazineItem[]
+  follows     MagazineFollow[]
+
+  @@unique([ownerId, slug])
+  @@index([visibility, updatedAt(sort: Desc)])
+}
+
+model MagazineItem {
+  id         String   @id @default(cuid())
+  magazineId String
+  articleId  String
+  position   Int
+  addedAt    DateTime @default(now())
+  magazine   Magazine @relation(fields: [magazineId], references: [id], onDelete: Cascade)
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([magazineId, articleId])
+  @@unique([magazineId, position])
+  @@index([magazineId, position])
+}
+
+model MagazineFollow {
+  userId     String
+  magazineId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  magazine   Magazine @relation(fields: [magazineId], references: [id], onDelete: Cascade)
+
+  @@id([userId, magazineId])
+}
+
+model ArticleBookmark {
+  userId    String
+  articleId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, articleId])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model TopicFollow {
+  userId    String
+  topicId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([userId, topicId])
+}
+
+model ReadingHistory {
+  userId    String
+  articleId String
+  viewedAt  DateTime @default(now())
+  seconds   Int      @default(0)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, articleId])
+  @@index([userId, viewedAt(sort: Desc)])
+}
+
+model EditorialFeature {
+  id        String    @id @default(cuid())
+  articleId String
+  placement String
+  startsAt  DateTime
+  endsAt    DateTime?
+  priority  Int       @default(0)
+  article   Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([placement, startsAt, endsAt])
+}
+
+model IngestionJob {
+  id         String        @id @default(cuid())
+  sourceId   String
+  status     String        @default("queued")
+  attempts   Int           @default(0)
+  startedAt  DateTime?
+  finishedAt DateTime?
+  error      String?       @db.Text
+  itemsRead  Int           @default(0)
+  itemsAdded Int           @default(0)
+  createdAt  DateTime      @default(now())
+  source     ContentSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([sourceId, createdAt(sort: Desc)])
+}
+
+model SourceHealth {
+  id                String        @id @default(cuid())
+  sourceId          String        @unique
+  lastSuccessAt     DateTime?
+  lastFailureAt     DateTime?
+  consecutiveErrors Int           @default(0)
+  lastError         String?       @db.Text
+  updatedAt         DateTime      @updatedAt
+  source            ContentSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+}

@@ -1,0 +1,7 @@
+# Database Schema
+
+The Prisma 7 schema and initial MySQL migration are implemented in `prisma/schema.prisma` and `prisma/migrations/20261218000000_init/migration.sql`. The generated client uses the MariaDB JavaScript driver adapter, which Prisma recommends for MySQL. GoDaddy injects `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` for its managed database. Core entities include users/preferences and OAuth sessions, taxonomy (categories/topics/regions/languages), publishers and source registry, normalized articles and source records, summaries and embedding metadata, magazines and items, follows/bookmarks/history, editorial features, ingestion jobs/health, and admin audit events.
+
+Design rules: canonical article URLs are unique; external provider IDs are scoped to their source; taxonomy slugs are unique; user-owned records cascade on user deletion; editorial audit records preserve actor and action metadata. Use UTC timestamps. Avoid storing unlicensed full article bodies. Any semantic search provider will be optional and external to the default MySQL database.
+
+The seed script installs the requested cultural category list plus starter regions, languages, and traditions. It intentionally does not seed pretend live stories. Prisma Client generation, schema validation, and MySQL SQL migration generation have succeeded; applying the migration and exercising queries require a reachable MySQL instance.
