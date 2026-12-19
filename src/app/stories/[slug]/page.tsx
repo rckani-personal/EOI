@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import StoryActions from './story-actions';
 import { libraryBySlug } from '@/lib/library';
+import { guideImage, guideCreditPage } from '@/lib/guide-images';
 
 export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -38,7 +39,9 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
       </header>
 
       <div className="article-hero">
-        <div className="article-hero-bg" />
+        {guideImage(entry.slug) && (
+          <img src={guideImage(entry.slug)} alt={entry.title} referrerPolicy="no-referrer" />
+        )}
         <div className="article-overlay" />
         <div className="article-heading">
           <div className="eyebrow light">
@@ -76,6 +79,13 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
                 ))}
               </ul>
             </aside>
+          )}
+
+          {guideCreditPage(slug) && (
+            <p style={{ font: '11px/1.6 var(--sans)', color: '#77766e', margin: '28px 0 0' }}>
+              Cover image via{' '}
+              <a href={guideCreditPage(slug)} target="_blank" rel="noreferrer">Wikimedia Commons</a>
+            </p>
           )}
 
           <Link className="back-link bottom-back" href="/">

@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowRight, Bookmark, Check, ChevronDown, Menu, Search, X } from 'lucide-react';
 import { library, categories, regions } from '@/lib/library';
+import { guideImage } from '@/lib/guide-images';
 
 const PAGE_SIZE = 24;
 
@@ -118,7 +119,7 @@ export default function Home() {
         <div className="feature-grid">
           <article className="feature-main">
             <a href="/stories/dance" className="feature-photo">
-              <img src={img('photo-1508700115892-45ecd05ae2ad')} alt="Classical Indian dancer performing on stage" />
+              <img src={guideImage('dance')} alt="Classical Indian dancer performing on stage" />
             </a>
             <div className="story-meta"><span>PERFORMING ARTS</span><span>·</span><span>TAMIL NADU</span></div>
             <a href="/stories/dance" className="story-title-link">
@@ -135,7 +136,7 @@ export default function Home() {
           <div className="feature-side">
             <article className="side-story">
               <a className="side-photo" href="/stories/weave">
-                <img src={img('photo-1590736969955-71cc94901144', 800)} alt="Colorful handwoven Indian textile" />
+                <img src={guideImage('weave')} alt="Colorful handwoven Indian textile" />
               </a>
               <div className="story-meta"><span>HANDLOOM & TEXTILES</span><span>·</span><span>ASSAM</span></div>
               <a href="/stories/weave"><h3>A living river of silk in the hills of Assam</h3></a>
@@ -250,8 +251,10 @@ export default function Home() {
           <div className="story-grid">
             {shown.map((story) => (
               <article className="story-card" key={story.id}>
-                <a href={`/stories/${story.slug}`} className="story-card-image story-card-image--plain">
-                  <div className="story-card-bg" />
+                <a href={`/stories/${story.slug}`} className="story-card-image">
+                  {guideImage(story.slug) && (
+                    <img src={guideImage(story.slug)} alt={story.title} loading="lazy" referrerPolicy="no-referrer" />
+                  )}
                   <button
                     className="floating-save"
                     onClick={(e) => { e.preventDefault(); toggleSave(story.id); }}
