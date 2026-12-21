@@ -1,8 +1,11 @@
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import StoryActions from './story-actions';
+import AdSlot from '@/components/AdSlot';
+import NewsletterBand from '@/components/NewsletterBand';
 import { libraryBySlug } from '@/lib/library';
 import { guideImage, guideCreditPage } from '@/lib/guide-images';
+import { bookSearchUrl, tourSearchUrl } from '@/lib/revenue';
 
 export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -65,6 +68,26 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
             <p key={i}>{paragraph}</p>
           ))}
 
+          <aside className="affiliate-box">
+            <strong>EXPLORE FURTHER</strong>
+            <p>Go deeper on this topic through books and local experiences.</p>
+            <div className="affiliate-links">
+              <a href={bookSearchUrl(entry.slug)} target="_blank" rel="noopener noreferrer sponsored">
+                Find books on this topic <ArrowRight size={14} />
+              </a>
+              <a href={tourSearchUrl(entry.slug)} target="_blank" rel="noopener noreferrer sponsored">
+                Tours and experiences <ArrowRight size={14} />
+              </a>
+            </div>
+            <small>
+              These are outbound links. EOI may earn a small fee if you buy through them. This does not change what we write.
+            </small>
+          </aside>
+
+          <p className="support-line">
+            Enjoyed this guide? <Link href="/support">Support EOI</Link> so the archive can keep growing.
+          </p>
+
           {related.length > 0 && (
             <aside className="related-stories">
               <strong>Keep exploring</strong>
@@ -92,7 +115,9 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
             <ArrowLeft size={15} /> Discover more guides
           </Link>
         </div>
+        <AdSlot />
       </div>
+      <NewsletterBand />
     </main>
   );
 }
