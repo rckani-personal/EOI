@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowRight, Bookmark, Check, ChevronDown, Menu, Search, X } from 'lucide-react';
 import { library, categories, regions } from '@/lib/library';
 import { guideImage } from '@/lib/guide-images';
+import AdSlot from '@/components/AdSlot';
+import NewsletterBand from '@/components/NewsletterBand';
 
 const PAGE_SIZE = 24;
 
@@ -78,6 +80,7 @@ export default function Home() {
           <a className="nav-active" href="#top">Home</a>
           <a href="#library">Library</a>
           <a href="#regions">Regions</a>
+          <a href="/support">Support</a>
           <a href="#magazine">My collection <span className="saved-count">{saved.length || ''}</span></a>
         </nav>
         <div className="header-actions">
@@ -138,7 +141,7 @@ export default function Home() {
               <a className="side-photo" href="/stories/weave">
                 <img src={guideImage('weave')} alt="Colorful handwoven Indian textile" />
               </a>
-              <div className="story-meta"><span>HANDLOOM & TEXTILES</span><span>·</span><span>ASSAM</span></div>
+              <div className="story-meta"><span>HANDLOOM &amp; TEXTILES</span><span>·</span><span>ASSAM</span></div>
               <a href="/stories/weave"><h3>A living river of silk in the hills of Assam</h3></a>
               <div className="story-footer">
                 <span>6 min read</span>
@@ -298,6 +301,8 @@ export default function Home() {
         )}
       </section>
 
+      <section className="home-ad"><AdSlot /></section>
+
       <section className="magazine-band" id="magazine">
         <div className="magazine-art">
           <div className="magazine-cover">
@@ -320,6 +325,8 @@ export default function Home() {
         </div>
       </section>
 
+      <NewsletterBand />
+
       <footer className="footer">
         <a className="brand footer-brand" href="#top">
           <span className="brand-mark">e</span>
@@ -330,6 +337,11 @@ export default function Home() {
           <a href="#library">Library</a>
           <a href="#regions">Regions</a>
           <a href="#magazine">My collection</a>
+          <a href="/support">Support</a>
+          <a href="/store">Store</a>
+          <a href="/partner">Partner</a>
+          <a href="/events">Events</a>
+          <a href="/directory">Directory</a>
         </div>
         <small>MADE WITH CARE, IN INDIA <span>© 2026 EXPRESSIONS OF INDIA</span></small>
       </footer>
