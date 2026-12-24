@@ -13,5 +13,8 @@ All JSON APIs use `/api/v1`, validate inputs server-side, return stable IDs, and
 | POST | `/me/topics/:id/follow` | Follow or unfollow topic |
 | GET | `/search` | Ranked search with filters and cursor |
 | POST | `/admin/sources/:id/ingest` | Enqueue an authorized ingestion job |
-
-Stories accept `q`, `category`, `region`, `topic`, `cursor`, and `limit` (1–50). Invalid input returns 400. Only `PUBLISHED` content is returned. Search currently uses case-insensitive metadata matching. Admin endpoints require role authorization and audit logging. User and admin APIs remain pending.
+| GET | `/events` | List global cultural events with filters (category, country, q, virtual) |
+| GET | `/events/:slug` | Event detail with editorial summary |
+| GET | `/me/profile` | Authenticated user profile (pending) |
+| PUT | `/me/profile` | Update profile (pending) |
+| GET | `/me/events` | Saved/followed events (pending) |

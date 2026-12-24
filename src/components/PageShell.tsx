@@ -57,6 +57,7 @@ export default function PageShell({
           <Link href="/partner">Partner</Link>
           <Link href="/events">Events</Link>
           <Link href="/directory">Directory</Link>
+          <Link href="/my-expressions">My Expressions</Link>
         </nav>
       </footer>
     </main>

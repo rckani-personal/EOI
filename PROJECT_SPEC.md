@@ -23,3 +23,6 @@ An editorial cultural discovery platform focused on Indian arts, heritage, tradi
 
 ## Current boundary
 The current runnable slice is a responsive editorial home with explicitly editorial sample stories. It does not claim to ingest live feeds or provide persistent accounts. Production content, auth, database, APIs, and editorial moderation are planned phases.
+
+## Product expansion (addendum)
+Adds unified authentication (Google, Facebook, email/password, guest), personal profiles and "My Expressions" dashboard, newsletter personalization, global events discovery ("Events Around the World") with location-based search, hourly ingestion, AI editorial summaries, external registration redirection, affiliate/referral revenue, My Events, notifications, privacy/compliance, and admin/commercial consoles. Implemented as an extension. Current slice delivers schema, sample data, and UI/API scaffolding; live ingestion, auth flows, and persistence remain pending configuration.

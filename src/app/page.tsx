@@ -82,6 +82,8 @@ export default function Home() {
           <a href="#library">Library</a>
           <a href="#regions">Regions</a>
           <a href="/support">Support</a>
+          <a href="/events">Events</a>
+          <a href="/my-expressions">My Expressions</a>
           <a href="#magazine">My collection <span className="saved-count">{saved.length || ''}</span></a>
         </nav>
         <div className="header-actions">
@@ -343,6 +345,7 @@ export default function Home() {
           <a href="/partner">Partner</a>
           <a href="/events">Events</a>
           <a href="/directory">Directory</a>
+          <a href="/my-expressions">My Expressions</a>
         </div>
         <small>MADE WITH CARE, IN INDIA <span>© 2026 EXPRESSIONS OF INDIA</span></small>
       </footer>

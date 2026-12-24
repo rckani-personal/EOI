@@ -1,7 +1,7 @@
 # Development Status
 
-## Current checkpoint — 18 Dec 2026
-**Phase:** Initial product foundation and homepage slice.
+## Current checkpoint — 24 Dec 2026
+**Phase:** Product expansion slice (global events discovery, personal dashboard scaffold, extended schema).
 
 ### Implemented
 - Next.js App Router + TypeScript + Tailwind project configuration.
@@ -11,18 +11,29 @@
 - Mobile navigation and feedback toasts.
 - Four readable sample story pages with functional save and copy-link actions.
 - Normalized Prisma 7/MySQL schema, initial SQL migration, taxonomy seed, and GoDaddy managed MySQL configuration.
-- GoDaddy Node.js Hosting project created for a private preview; first build diagnostics identified a dev-command/NODE_ENV conflict, now addressed in the local package scripts.
 - Read-only `/api/v1/taxonomy` and `/api/v1/stories` endpoints with filters, cursor pagination, and source metadata.
 - Three passing unit tests for story search query parsing and validation.
+- Revenue features: support, store, partner, events, directory pages; Razorpay donation/membership links.
+- Lotus seal logo (Indian colors) in header, footer, and favicon.
+- **New:** Global events discovery module — `src/lib/events.ts` (sample worldwide events), `/events` "Events Around the World" page with category/country/format filters and list/calendar views, `/events/[slug]` detail pages with editorial summaries and registration CTAs, `/api/v1/events` and `/api/v1/events/[slug]` endpoints.
+- **New:** `/my-expressions` personal dashboard scaffold (profile, interests, reading list, magazines, followed topics, events, newsletters, recommendations, account/privacy settings).
+- **New:** Prisma schema extended with UserProfile, UserSocialAccount, UserConsent, UserLocationPreference, Event, EventCategory, EventVenue, EventOrganizer, EventImage, EventBookmark, EventFollow, EventClick, AffiliatePartner, NewsletterSubscription models.
 - Product, architecture, implementation, data, and API contract documents.
 
 ### Limitations
 - Story cards are clearly editorial sample/demo content, not live aggregated stories.
 - Images load from Unsplash URLs; production requires reviewed image rights, reliable asset hosting, and credits.
 - Persistent accounts, ingestion, AI, admin, and user APIs are still pending.
-- GoDaddy has no active publishing plan in this account; only a free private app preview is available without a purchase. Production publication, managed MySQL, and domain attachment require a published app on an eligible plan.
-- Production build and TypeScript checks completed successfully with Next.js 16.5.3 and React 19.3.1; unit tests pass (3/3); npm audit reports zero vulnerabilities.
-- Migration application, seed execution, and database-backed API behavior remain unverified against a running MySQL service.
+- Database connection not verified locally (no running MySQL); migration application pending GoDaddy managed MySQL.
+- Global events data is sample content; live ingestion, hourly sync, maps, geolocation and AI summaries pending.
+- Authentication (Google/Facebook/email) is UI-only scaffold; OAuth flows and sessions pending.
+- Personal dashboard is UI scaffold; persistence pending database + auth.
+- Affiliate tracking and newsletter delivery pending provider configuration.
 
 ### Next
-Upload the updated archive to the existing private preview and verify its production-mode startup; the first preview build failed before the script correction. Publishing to expressionsofindia.com requires an eligible plan. Continue with authenticated user APIs, bookmarks/magazines, ingestion, and the remaining product phases.
+- Phase A: Google/Facebook authentication with Auth.js and OAuth env vars.
+- Phase E/F: event ingestion adapters and hourly sync (Redis/BullMQ or equivalent).
+- Phase G: location-based discovery and interactive event map.
+- Phase H: AI-powered editorial summaries with validation.
+- Phase J/K: affiliate tracking and My Events personalization.
+- Apply Prisma migration to GoDaddy managed MySQL and verify database-backed APIs.
