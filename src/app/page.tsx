@@ -5,6 +5,7 @@ import { library, categories, regions } from '@/lib/library';
 import { guideImage } from '@/lib/guide-images';
 import AdSlot from '@/components/AdSlot';
 import NewsletterBand from '@/components/NewsletterBand';
+import LogoMark from '@/components/LogoMark';
 
 const PAGE_SIZE = 24;
 
@@ -73,7 +74,7 @@ export default function Home() {
     <main>
       <header className="topbar">
         <a className="brand" href="#top">
-          <span className="brand-mark">e</span>
+          <LogoMark />
           <span>expressions<span className="brand-of"> of </span>india</span>
         </a>
         <nav className={menu ? 'nav-links open' : 'nav-links'}>
@@ -329,7 +330,7 @@ export default function Home() {
 
       <footer className="footer">
         <a className="brand footer-brand" href="#top">
-          <span className="brand-mark">e</span>
+          <LogoMark />
           <span>expressions<span className="brand-of"> of </span>india</span>
         </a>
         <p>A living archive of Indian culture.</p>
