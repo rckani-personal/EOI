@@ -52,6 +52,13 @@ model User {
   topicFollows    TopicFollow[]
   history         ReadingHistory[]
   auditEntries    AdminAuditLog[]
+  profile         UserProfile?
+  socialAccounts  UserSocialAccount[]
+  consents        UserConsent[]
+  locationPref    UserLocationPreference?
+  eventBookmarks  EventBookmark[]
+  eventFollows    EventFollow[]
+  newsletterSubs  NewsletterSubscription[]
 }
 
 model AuthAccount {
@@ -403,4 +410,218 @@ model AdminAuditLog {
 
   @@index([createdAt(sort: Desc)])
   @@index([entityType, entityId])
+}
+
+// --- Expressions of India product expansion (addendum) ---
+
+model UserProfile {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  displayName     String?
+  photoUrl        String?
+  country         String?
+  state           String?
+  city            String?
+  preferredLanguage String?
+  timeZone        String?
+  dateOfBirth     DateTime?
+  profession      String?
+  biography       String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserSocialAccount {
+  id                String   @id @default(cuid())
+  userId            String
+  provider          String
+  providerAccountId String
+  email             String?
+  displayName       String?
+  photoUrl          String?
+  accessToken       String?  @db.Text
+  refreshToken      String?  @db.Text
+  expiresAt         Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model UserConsent {
+  id          String   @id @default(cuid())
+  userId      String
+  kind        String
+  granted     Boolean  @default(false)
+  grantedAt   DateTime?
+  withdrawnAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind])
+}
+
+model UserLocationPreference {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  country     String?
+  state       String?
+  city        String?
+  area        String?
+  lat         Float?
+  lng         Float?
+  useGeolocation Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EventCategory {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  events      Event[]
+
+  @@index([name])
+}
+
+model EventVenue {
+  id          String   @id @default(cuid())
+  name        String
+  address     String?  @db.Text
+  city        String
+  state       String?
+  country     String
+  lat         Float?
+  lng         Float?
+  timeZone    String?
+  events      Event[]
+
+  @@index([city, country])
+}
+
+model EventOrganizer {
+  id          String   @id @default(cuid())
+  name        String
+  website     String?
+  events      Event[]
+
+  @@index([name])
+}
+
+model Event {
+  id                String           @id @default(cuid())
+  canonicalId       String           @unique
+  slug              String           @unique
+  title             String
+  category          EventCategory?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId        String?
+  venue             EventVenue?      @relation(fields: [venueId], references: [id], onDelete: SetNull)
+  venueId           String?
+  organizer         EventOrganizer?  @relation(fields: [organizerId], references: [id], onDelete: SetNull)
+  organizerId       String?
+  description       String?          @db.Text
+  editorialSummary  String?          @db.Text
+  culturalSignificance String?       @db.Text
+  imageUrl          String?
+  startAt           DateTime
+  endAt             DateTime?
+  timeZone          String?
+  registrationUrl   String?
+  externalInfoUrl   String?
+  affiliateUrl      String?
+  sourceName        String?
+  lastVerifiedAt    DateTime?
+  status            String           @default("scheduled")
+  isVirtual         Boolean          @default(false)
+  isSponsored       Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  bookmarks         EventBookmark[]
+  follows           EventFollow[]
+  clicks            EventClick[]
+  images            EventImage[]
+
+  @@index([categoryId, startAt])
+  @@index([status, startAt])
+}
+
+model EventImage {
+  id        String   @id @default(cuid())
+  eventId   String
+  url       String
+  credit    String?
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+}
+
+model EventBookmark {
+  userId    String
+  eventId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([userId, eventId])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model EventFollow {
+  userId    String
+  eventId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([userId, eventId])
+}
+
+model EventClick {
+  id          String   @id @default(cuid())
+  eventId     String
+  partnerId   String?
+  campaignId  String?
+  referringPage String?
+  clickedAt   DateTime @default(now())
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, clickedAt(sort: Desc)])
+}
+
+model AffiliatePartner {
+  id            String   @id @default(cuid())
+  name          String
+  programName   String?
+  partnerId     String?
+  commissionModel String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([name])
+}
+
+model NewsletterSubscription {
+  id          String   @id @default(cuid())
+  userId      String?
+  email       String
+  frequency   String   @default("weekly")
+  timeZone    String?
+  categories  String?  @db.Text
+  regions     String?  @db.Text
+  language    String?
+  verified    Boolean  @default(false)
+  consentedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([email])
 }

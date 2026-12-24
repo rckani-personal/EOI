@@ -1,74 +1,68 @@
-import { ArrowRight, CalendarDays } from 'lucide-react';
 import PageShell from '@/components/PageShell';
-import { mailto, revenue, upcomingEvents } from '@/lib/revenue';
+import EventsExplorer from '@/components/EventsExplorer';
+import { eventCategories } from '@/lib/events';
 
 export const metadata = {
-  title: 'Events — Expressions of India',
-  description: 'Walks, workshops and talks from Expressions of India.',
+  title: 'Events Around the World — Expressions of India',
+  description:
+    'Discover Indian and global cultural events: music, dance, exhibitions, festivals, heritage walks and more.',
 };
 
 export default function EventsPage() {
   return (
     <PageShell
-      eyebrow="EVENTS AND WORKSHOPS"
-      title="Meet the culture up close."
-      intro="Guided walks, craft workshops and talks with the people behind our guides."
+      eyebrow="EVENTS AROUND THE WORLD"
+      title="Find culture happening near you and across the world."
+      intro="A global discovery platform for Indian and cultural events. Editorial summaries by Expressions of India. Registration happens on the official event website."
     >
       <section className="info-section">
-        <h2>Upcoming events</h2>
-        {upcomingEvents.length > 0 ? (
-          <ul className="info-list">
-            {upcomingEvents.map((event) => (
-              <li key={event.title}>
-                <strong>{event.title}</strong>
-                <span>{event.date} · {event.place} · {event.format}</span>
-                <p>{event.details}</p>
-                {event.link && (
-                  <a className="btn-outline" href={event.link} target="_blank" rel="noopener noreferrer">
-                    Details <ArrowRight size={14} />
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="info-card">
-            <CalendarDays size={20} />
-            <h3>No events are scheduled right now.</h3>
-            <p>
-              We run small events through the year. Ticketed walks and workshops help pay for
-              research and new guides. Want to hear about the next one?
-            </p>
-            <a
-              className="btn-primary"
-              href={mailto(
-                revenue.contactEmail,
-                'Tell me about EOI events',
-                'Please let me know about the next Expressions of India walk, workshop or talk.',
-              )}
-            >
-              Get event updates <ArrowRight size={14} />
-            </a>
-          </div>
-        )}
+        <h2>Discover events</h2>
+        <p>
+          Browse by category, country or format. Use the map below to explore event pins in other
+          cities. Events refresh hourly from verified sources.
+        </p>
+        <div
+          className="ad-slot ad-slot-house"
+          aria-label="Event map placeholder"
+          style={{ minHeight: 220, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <span>
+            Interactive event map (location pins) — available once geolocation and map tiles are
+            configured.
+          </span>
+        </div>
       </section>
 
       <section className="info-section">
-        <h2>Host an event with EOI</h2>
+        <h2>Events near you</h2>
         <p>
-          Schools, museums, cultural groups and brands can book an EOI talk or walk. We can plan a
-          session around one guide, one craft or one region.
+          Allow location access to see events nearby. You can also pick a city or country manually.
+          Anonymous visitors can browse worldwide.
         </p>
-        <a
-          className="btn-outline"
-          href={mailto(
-            revenue.sponsorEmail,
-            'Host an EOI event',
-            'Hello, I would like to plan an event with Expressions of India.',
-          )}
-        >
-          Plan an event <ArrowRight size={14} />
-        </a>
+      </section>
+
+      <section className="info-section">
+        <h2>All events</h2>
+        <EventsExplorer />
+      </section>
+
+      <section className="info-section">
+        <h2>Categories</h2>
+        <div className="info-grid">
+          {eventCategories.slice(0, 12).map((c) => (
+            <div className="info-card" key={c}>
+              <h3>{c}</h3>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="info-section">
+        <h2>For event organizers</h2>
+        <p>
+          List your cultural event with Expressions of India. Sponsored placements are clearly
+          labeled and never affect organic recommendations.
+        </p>
       </section>
     </PageShell>
   );
