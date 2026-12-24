@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CalendarDays, MapPin, Video } from 'lucide-react';
+import { MapPin, Video } from 'lucide-react';
 import Link from 'next/link';
 import { eventCategories, worldEvents, type WorldEvent } from '@/lib/events';
 
@@ -187,7 +187,7 @@ export default function EventsExplorer() {
                 </Link>
                 {e.registrationUrl && (
                   <a
-                    className="btn-primary"
+                    className="btn-outline"
                     href={e.registrationUrl}
                     target="_blank"
                     rel="noopener noreferrer sponsored"

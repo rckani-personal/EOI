@@ -1,10 +1,19 @@
-import Link from 'next/link';
-import { ArrowRight, User, Heart, CalendarDays, Mail, Settings, Shield } from 'lucide-react';
+import { auth } from '@/auth';
 import PageShell from '@/components/PageShell';
+import AuthButtons from '@/components/AuthButtons';
+import {
+  ArrowRight,
+  User,
+  Heart,
+  CalendarDays,
+  Mail,
+  Settings,
+  Shield,
+} from 'lucide-react';
 
 export const metadata = {
   title: 'My Expressions — Expressions of India',
-  description: 'Your personal dashboard: profile, interests, reading list, events, newsletters and settings.',
+  description: 'Your personal space on Expressions of India.',
 };
 
 const sections = [
@@ -20,45 +29,44 @@ const sections = [
   { title: 'Privacy Settings', text: 'Consent, data export and deletion.', icon: Shield },
 ];
 
-export default function MyExpressionsPage() {
+export default async function MyExpressionsPage() {
+  const session = await auth();
+  const user = session?.user;
+
   return (
     <PageShell
       eyebrow="MY EXPRESSIONS"
-      title="Your personal corner of India."
-      intro="A dashboard for your profile, interests, reading list, events, newsletters and settings. Sign in to sync across devices."
+      title="Your personal space on Expressions of India."
+      intro="Sign in to save guides, follow topics and get personalized recommendations."
     >
       <section className="info-section">
-        <h2>Sign in</h2>
-        <p>
-          Sign in with Google or Facebook, or use email and password, to unlock your personal
-          dashboard. Guest browsing remains free without an account.
-        </p>
-        <div className="info-actions">
-          <button className="btn-primary" type="button">
-            Sign in with Google
-          </button>
-          <button className="btn-outline" type="button">
-            Sign in with Facebook
-          </button>
-          <Link className="btn-outline" href="/support">
-            Email sign-in (coming soon)
-          </Link>
-        </div>
-        <p className="info-note">
-          Authentication is being connected. Social login will use official provider SDKs and
-          server-side credentials.
-        </p>
+        <h2>Account</h2>
+        {user ? (
+          <div className="info-card">
+            <p>
+              Signed in as <strong>{user.name ?? user.email}</strong>
+              {user.email ? ` (${user.email})` : ''}
+            </p>
+            <AuthButtons isSignedIn />
+          </div>
+        ) : (
+          <div>
+            <p>Sign in with Google or Facebook to start your personal space.</p>
+            <AuthButtons isSignedIn={false} />
+          </div>
+        )}
       </section>
 
       <section className="info-section">
-        <h2>Dashboard</h2>
+        <h2>Your sections</h2>
         <div className="info-grid">
           {sections.map((s) => {
             const Icon = s.icon;
             return (
               <div className="info-card" key={s.title}>
-                <Icon size={18} />
-                <h3>{s.title}</h3>
+                <h3>
+                  <Icon size={16} /> {s.title}
+                </h3>
                 <p>{s.text}</p>
               </div>
             );
@@ -69,8 +77,8 @@ export default function MyExpressionsPage() {
       <section className="info-section">
         <h2>Privacy</h2>
         <p>
-          Your data is confidential. You can view, edit, export and delete your information at any
-          time. Social login does not automatically subscribe you to marketing newsletters.
+          You control your data. Export or delete your account at any time from Privacy
+          Settings. We never sell personal data.
         </p>
       </section>
     </PageShell>
