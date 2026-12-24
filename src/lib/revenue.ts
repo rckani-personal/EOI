@@ -5,8 +5,8 @@
 export const revenue = {
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@expressionsofindia.com',
   sponsorEmail: process.env.NEXT_PUBLIC_SPONSOR_EMAIL || 'sponsors@expressionsofindia.com',
-  donationUrl: process.env.NEXT_PUBLIC_DONATION_URL || '',
-  membershipUrl: process.env.NEXT_PUBLIC_MEMBERSHIP_URL || '',
+  donationUrl: process.env.NEXT_PUBLIC_DONATION_URL || 'https://rzp.io/rzp/NLLocRH9',
+  membershipUrl: process.env.NEXT_PUBLIC_MEMBERSHIP_URL || 'https://rzp.io/rzp/qda8cjLP',
   storeUrl: process.env.NEXT_PUBLIC_STORE_URL || '',
   amazonTag: process.env.NEXT_PUBLIC_AMAZON_TAG || '',
   adsenseClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT || '',
