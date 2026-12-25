@@ -13,11 +13,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientSecret: process.env.FACEBOOK_APP_SECRET,
     }),
   ],
-  session: { strategy: 'jwt' },
+  // JWT sessions (default when no database adapter is configured).
+  // Switch to a DB adapter later if we want server-side sessions.
   secret:
-    process.env.NEXTAUTH_SECRET ||
-    process.env.AUTH_SECRET ||
-    (process.env.NODE_ENV === 'development' ? 'dev-only-secret-change-in-production' : undefined),
-  debug: process.env.NODE_ENV === 'development',
+    process.env.NEXTAUTH_SECRET ??
+    process.env.AUTH_SECRET ??
+    (process.env.NODE_ENV === 'development'
+      ? 'dev-only-secret-change-in-production'
+      : undefined),
   trustHost: true,
 });
