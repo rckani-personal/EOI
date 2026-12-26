@@ -32,6 +32,9 @@ const sections = [
 export default async function MyExpressionsPage() {
   const session = await auth();
   const user = session?.user;
+  const facebookEnabled = Boolean(
+    process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET,
+  );
 
   return (
     <PageShell
@@ -51,8 +54,11 @@ export default async function MyExpressionsPage() {
           </div>
         ) : (
           <div>
-            <p>Sign in with Google or Facebook to start your personal space.</p>
-            <AuthButtons isSignedIn={false} />
+            <p>
+              Sign in with Google{facebookEnabled ? ' or Facebook' : ''} to start your
+              personal space.
+            </p>
+            <AuthButtons isSignedIn={false} facebookEnabled={facebookEnabled} />
           </div>
         )}
       </section>

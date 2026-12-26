@@ -4,8 +4,10 @@ import { signIn, signOut } from 'next-auth/react';
 
 export default function AuthButtons({
   isSignedIn,
+  facebookEnabled = false,
 }: {
   isSignedIn: boolean;
+  facebookEnabled?: boolean;
 }) {
   if (isSignedIn) {
     return (
@@ -22,12 +24,14 @@ export default function AuthButtons({
       >
         Sign in with Google
       </button>
-      <button
-        className="btn-outline"
-        onClick={() => signIn('facebook', { callbackUrl: '/my-expressions' })}
-      >
-        Sign in with Facebook
-      </button>
+      {facebookEnabled && (
+        <button
+          className="btn-outline"
+          onClick={() => signIn('facebook', { callbackUrl: '/my-expressions' })}
+        >
+          Sign in with Facebook
+        </button>
+      )}
     </div>
   );
 }
