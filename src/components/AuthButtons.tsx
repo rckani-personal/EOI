@@ -1,6 +1,8 @@
-'use client';
-
-import { signIn, signOut } from 'next-auth/react';
+import {
+  signInWithGoogle,
+  signInWithFacebook,
+  signOutAction,
+} from '@/app/my-expressions/actions';
 
 export default function AuthButtons({
   isSignedIn,
@@ -11,26 +13,28 @@ export default function AuthButtons({
 }) {
   if (isSignedIn) {
     return (
-      <button className="btn-outline" onClick={() => signOut({ callbackUrl: '/my-expressions' })}>
-        Sign out
-      </button>
+      <div className="info-actions">
+        <form action={signOutAction}>
+          <button className="btn-outline" type="submit">
+            Sign out
+          </button>
+        </form>
+      </div>
     );
   }
   return (
     <div className="info-actions">
-      <button
-        className="btn-primary"
-        onClick={() => signIn('google', { callbackUrl: '/my-expressions' })}
-      >
-        Sign in with Google
-      </button>
-      {facebookEnabled && (
-        <button
-          className="btn-outline"
-          onClick={() => signIn('facebook', { callbackUrl: '/my-expressions' })}
-        >
-          Sign in with Facebook
+      <form action={signInWithGoogle}>
+        <button className="btn-primary" type="submit">
+          Sign in with Google
         </button>
+      </form>
+      {facebookEnabled && (
+        <form action={signInWithFacebook}>
+          <button className="btn-outline" type="submit">
+            Sign in with Facebook
+          </button>
+        </form>
       )}
     </div>
   );
