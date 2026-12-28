@@ -1,39 +1,35 @@
 # Development Status
 
-## Current checkpoint — 24 Dec 2026
-**Phase:** Product expansion slice (global events discovery, personal dashboard scaffold, extended schema).
+## Current checkpoint — 28 Dec 2026
+**Phase:** Profile, account menu and personalization dashboard.
 
 ### Implemented
 - Next.js App Router + TypeScript + Tailwind project configuration.
 - Responsive editorial homepage with warm paper palette, serif display type, image-led features, regions, story cards, and magazine entry point.
-- Search and category/region filtering for the included editorial sample set.
-- Save/unsave story interaction with browser local storage and visible count.
-- Mobile navigation and feedback toasts.
-- Four readable sample story pages with functional save and copy-link actions.
-- Normalized Prisma 7/MySQL schema, initial SQL migration, taxonomy seed, and GoDaddy managed MySQL configuration.
-- Read-only `/api/v1/taxonomy` and `/api/v1/stories` endpoints with filters, cursor pagination, and source metadata.
-- Three passing unit tests for story search query parsing and validation.
-- Revenue features: support, store, partner, events, directory pages; Razorpay donation/membership links.
-- Lotus seal logo (Indian colors) in header, footer, and favicon.
-- **New:** Global events discovery module — `src/lib/events.ts` (sample worldwide events), `/events` "Events Around the World" page with category/country/format filters and list/calendar views, `/events/[slug]` detail pages with editorial summaries and registration CTAs, `/api/v1/events` and `/api/v1/events/[slug]` endpoints.
-- **New:** `/my-expressions` personal dashboard scaffold (profile, interests, reading list, magazines, followed topics, events, newsletters, recommendations, account/privacy settings).
-- **New:** Prisma schema extended with UserProfile, UserSocialAccount, UserConsent, UserLocationPreference, Event, EventCategory, EventVenue, EventOrganizer, EventImage, EventBookmark, EventFollow, EventClick, AffiliatePartner, NewsletterSubscription models.
-- Product, architecture, implementation, data, and API contract documents.
+- Search and category/region filtering for the included editorial sample set; guest save uses local storage.
+- Readable sample story pages with save and copy-link actions. Signed-in saves go to the account store; guests are prompted to sign in and returned to the story.
+- Header profile entry point on home, content pages and story pages: avatar/initials with dropdown (My Profile, My Expressions, My Interests, My Saved Stories, My Magazines, My Events, My Newsletter, Notifications, Account Settings, Help & Support, Sign Out); guests see Sign In and Create Account. Keyboard and Escape/outside-click support; mobile bottom sheet.
+- Auth.js Google, Facebook (only when credentials exist) and email/password credentials, guest browsing, safe `next` redirects, scrypt password hashing, rate limiting, verified-email-only account linking, session versioning.
+- Account dashboard `/account` (Overview), `/account/profile`, `/account/my-expressions`, `/account/saved-stories`, `/account/magazines`, `/account/events`, `/account/newsletter`, `/account/notifications`, `/account/settings`, `/account/admin`.
+- Persistent private data in the server-side account store (`EOI_ACCOUNT_DATA_DIR`, default `.data/accounts`), one JSON document per user with atomic writes and per-user isolation.
+- Account APIs under `/api/account/*` with server-side auth and validation; admin APIs role-gated.
+- Personalization recommendations on home ("For You"), overview and My Expressions; personalized events in My Events.
+- Public magazine share page `/magazines/:slug` for PUBLIC/UNLISTED magazines.
+- Privacy controls: visibility, personalization and reading-history toggles, consent records, newsletter audit, JSON data export, account deletion with typed confirmation and tombstones, admin deletion log.
+- Prisma schema extended with account dashboard models and migration `20261228000000_account_profile`; schema validates and client generates.
+- Tests: story query tests (3) and account store tests (12) covering validation, linking, isolation, saved stories, collections, magazines, events, newsletter consent, notifications, privacy, export, deletion and admin lookup. All 15 pass; typecheck and production build pass.
+- Product, architecture, implementation, data and API documents updated.
 
 ### Limitations
-- Story cards are clearly editorial sample/demo content, not live aggregated stories.
-- Images load from Unsplash URLs; production requires reviewed image rights, reliable asset hosting, and credits.
-- Persistent accounts, ingestion, AI, admin, and user APIs are still pending.
-- Database connection not verified locally (no running MySQL); migration application pending GoDaddy managed MySQL.
-- Global events data is sample content; live ingestion, hourly sync, maps, geolocation and AI summaries pending.
-- Authentication (Google/Facebook/email) is UI-only scaffold; OAuth flows and sessions pending.
-- Personal dashboard is UI scaffold; persistence pending database + auth.
-- Affiliate tracking and newsletter delivery pending provider configuration.
+- Story and event content are editorial sample content, not live aggregated data.
+- Managed MySQL is not configured on the live deployment; account data is stored in the app data folder. Migrations are ready for the cutover.
+- Newsletter delivery provider is not connected; preferences and consent are stored and shown as pending delivery setup.
+- Facebook sign-in and connection stay hidden until `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` are set.
+- Event map, live event ingestion and AI summaries remain pending.
+- Images load from Unsplash/Wikimedia URLs; production needs reviewed asset hosting.
 
 ### Next
-- Phase A: Google/Facebook authentication with Auth.js and OAuth env vars.
-- Phase E/F: event ingestion adapters and hourly sync (Redis/BullMQ or equivalent).
-- Phase G: location-based discovery and interactive event map.
-- Phase H: AI-powered editorial summaries with validation.
-- Phase J/K: affiliate tracking and My Events personalization.
-- Apply Prisma migration to GoDaddy managed MySQL and verify database-backed APIs.
+- Configure GoDaddy managed MySQL and move the account store to Prisma repositories.
+- Connect newsletter delivery provider and event reminders.
+- Event ingestion adapters and hourly sync; interactive map.
+- Editorial admin console and AI summaries.
