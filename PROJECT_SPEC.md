@@ -6,23 +6,26 @@ An editorial cultural discovery platform focused on Indian arts, heritage, tradi
 ## Audiences and core journeys
 - Curious readers browse without an account, explore a region or art form, and read attributed stories.
 - Readers save stories and later organize them into personal or public magazines.
+- Signed-in readers get a personal cultural library: profile, interests, saved stories, collections, magazines, events, newsletters, notifications and privacy controls.
 - Editors review approved sources and curate culturally relevant stories.
 
 ## Product requirements
 - Editorial home with daily highlights, discovery routes, latest stories, and curated collections.
 - Discovery by category, region, language, period, artist, tradition, festival, and place.
 - Search, source attribution, story summaries, cultural context, bookmarks, magazines, and topic follows.
+- Profile entry point in the top-right of the main header: avatar and account dropdown for signed-in users; Sign In and Create Account for guests; guest browsing always allowed.
+- Account dashboard at `/account` with Overview, My Profile, My Expressions, My Saved Stories, My Magazines, My Events, My Newsletter, Notifications and Account Settings.
+- Personalization uses only explicit user choices and activity the user allows (interests, follows, saved stories, reading history when enabled, preferred event locations, newsletter preferences). No sensitive traits are inferred.
+- Privacy by design: explicit consent, data minimisation, server-side authorization on every private route, data export, account deletion, unsubscribe and audit records.
 - Editorial administration, source ingestion, moderation, personalization, and AI assistance.
 - Respect copyright: aggregate metadata and permitted excerpts; link to publisher originals. Clearly label generated content.
 
 ## Stack decisions
 - Next.js App Router, React, TypeScript, Tailwind CSS; modular monolith.
-- Prisma + GoDaddy managed MySQL for the hosting target; optional Redis/BullMQ, S3-compatible storage, and external semantic search.
-- Auth.js-compatible auth boundary; OpenAI behind a server-side provider abstraction.
+- Auth.js with Google, Facebook (enabled only with credentials) and email/password.
+- Account store: server-side per-user JSON documents (active while no managed MySQL is configured); Prisma + GoDaddy managed MySQL schema and migration mirror the entities.
+- Optional Redis/BullMQ, S3-compatible storage, and external semantic search.
 - Deploy to Vercel or a Docker-capable host. External integrations remain optional until configured.
 
 ## Current boundary
-The current runnable slice is a responsive editorial home with explicitly editorial sample stories. It does not claim to ingest live feeds or provide persistent accounts. Production content, auth, database, APIs, and editorial moderation are planned phases.
-
-## Product expansion (addendum)
-Adds unified authentication (Google, Facebook, email/password, guest), personal profiles and "My Expressions" dashboard, newsletter personalization, global events discovery ("Events Around the World") with location-based search, hourly ingestion, AI editorial summaries, external registration redirection, affiliate/referral revenue, My Events, notifications, privacy/compliance, and admin/commercial consoles. Implemented as an extension. Current slice delivers schema, sample data, and UI/API scaffolding; live ingestion, auth flows, and persistence remain pending configuration.
+The current runnable slice is a responsive editorial home with explicitly editorial sample stories, working Auth.js sign-in, header profile menu, full account dashboard with persistent private data, account APIs, personalization settings and admin overview. Story and event data are editorial sample sets. Live ingestion, maps, newsletter delivery provider and managed MySQL cutover remain pending configuration.

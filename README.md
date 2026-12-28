@@ -9,7 +9,17 @@ npm install
 npm run dev:local
 ```
 
-Open `http://localhost:3000`. Current homepage stories are editorial sample content and are not live feed results. The present slice does not require credentials.
+Open `http://localhost:3000`. Current homepage stories are editorial sample content and are not live feed results.
+
+## Accounts and personalization
+
+Users can sign in with Google, Facebook (when app credentials are set), or email and password, or keep browsing as a guest.
+
+- Header profile menu (top-right): profile photo or initials, dropdown, mobile bottom sheet.
+- Account dashboard at `/account` with Profile, My Expressions, Saved Stories, Magazines, Events, Newsletter, Notifications and Settings.
+- Account APIs under `/api/account/*` (authenticated, per-user).
+- Data store: `src/lib/account-store.ts` writes one JSON document per user with atomic writes in `EOI_ACCOUNT_DATA_DIR` (default `.data/accounts`). The live GoDaddy deployment does not have a managed MySQL connection configured yet, so the file store is the active persistence layer. The Prisma schema and migration in `prisma/` mirror the same entities for the MySQL cutover.
+- Set `ADMIN_EMAILS` (comma-separated) to grant the admin role at first sign-up/sign-in.
 
 ## Database
 
@@ -21,10 +31,17 @@ npm run db:migrate
 npm run db:seed
 ```
 
-GoDaddy Node.js Hosting provisions a managed MySQL database for published apps and exposes its connection fields as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. The app applies pending Prisma migrations at startup when those settings exist. Local development can use the `mysql:8.4` service in `compose.yaml`. Use `npm run dev:local` for the local Next.js development server; the `dev` and `start` scripts both launch the production server for GoDaddy preview compatibility. The homepage's four sample reading pages remain explicitly labeled demo content until licensed/approved content ingestion is implemented.
+GoDaddy Node.js Hosting provisions a managed MySQL database for published apps and exposes its connection fields as `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. The app applies pending Prisma migrations at startup when those settings exist. Local development can use the `mysql:8.4` service in `compose.yaml`. Use `npm run dev:local` for the local Next.js development server; the `dev` and `start` scripts both launch the production server for GoDaddy preview compatibility.
 
 ## Configuration
-Copy `.env.example` to `.env` for local database work. Never place secrets in client components or commit `.env`.
+Copy `.env.example` to `.env` for local work. Never place secrets in client components or commit `.env`.
+
+## Tests
+
+```bash
+npm run typecheck
+npm test
+```
 
 ## Project documents
 - [Product specification](PROJECT_SPEC.md)
@@ -33,6 +50,4 @@ Copy `.env.example` to `.env` for local database work. Never place secrets in cl
 - [Database schema](DATABASE_SCHEMA.md)
 - [API documentation](API_DOCUMENTATION.md)
 - [Development status](DEVELOPMENT_STATUS.md)
-
-## Current scope
-The UI, initial data model/migration, taxonomy seed, and read-only story/taxonomy APIs are implemented. Persistent user accounts, source ingestion, AI, admin, and completed GoDaddy production deployment remain pending. See `DEVELOPMENT_STATUS.md` for the checkpoint.
+- [Profile dashboard prompt](docs/prompts/profile-dashboard-prompt.md)
