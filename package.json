@@ -12,7 +12,7 @@
     "start": "node scripts/start.mjs",
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/story-query.test.ts",
+    "test": "tsx --test src/lib/story-query.test.ts src/lib/account.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed"
