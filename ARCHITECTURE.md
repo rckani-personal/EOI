@@ -10,7 +10,7 @@ Domain modules (account, discovery, articles, magazines, identity, editorial, in
         ↓
 Repositories / adapters (Prisma, account store, RSS/API providers, AI provider, object storage)
         ↓
-GoDaddy managed MySQL · account JSON store · optional Redis/BullMQ · S3-compatible storage
+GoDaddy managed MySQL · optional Redis/BullMQ · S3-compatible storage
 ```
 
 ## Boundaries
@@ -35,7 +35,7 @@ GoDaddy managed MySQL · account JSON store · optional Redis/BullMQ · S3-compa
 - Server actions revalidate `/account` after mutations; every page guard redirects guests to `/sign-in?next=…&reason=signin`.
 
 ## Persistence decision
-The live GoDaddy deployment has no managed MySQL connection configured (`/api/v1/taxonomy` returns 503). The account module therefore persists private data in one JSON document per user under `EOI_ACCOUNT_DATA_DIR` (default `.data/accounts`), with serialized writes and atomic rename. The Prisma schema and migration `20261228000000_account_profile` mirror the same entities for the managed-MySQL cutover.
+The account module persists private data in GoDaddy managed MySQL through Prisma (`src/lib/db.ts`). `account-store.ts` loads a user record from the normalised account tables and writes changes back in one transaction. Migrations `20261228000000_account_profile` and `20261229000000_account_store_mysql` define the account tables. `scripts/import-accounts.ts` moves old JSON account files into MySQL when needed.
 
 ## Operational decisions
 Use scheduled jobs to enqueue ingestion; jobs are idempotent, retryable, and rate limited by source. Keep API credentials server-only. Use MySQL metadata search first; evaluate an external vector-search provider only after a useful corpus exists. Do not store full publisher article text absent a license.

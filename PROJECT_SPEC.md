@@ -23,9 +23,9 @@ An editorial cultural discovery platform focused on Indian arts, heritage, tradi
 ## Stack decisions
 - Next.js App Router, React, TypeScript, Tailwind CSS; modular monolith.
 - Auth.js with Google, Facebook (enabled only with credentials) and email/password.
-- Account store: server-side per-user JSON documents (active while no managed MySQL is configured); Prisma + GoDaddy managed MySQL schema and migration mirror the entities.
+- Account store: Prisma repositories on GoDaddy managed MySQL for all account data.
 - Optional Redis/BullMQ, S3-compatible storage, and external semantic search.
 - Deploy to Vercel or a Docker-capable host. External integrations remain optional until configured.
 
 ## Current boundary
-The current runnable slice is a responsive editorial home with explicitly editorial sample stories, working Auth.js sign-in, header profile menu, full account dashboard with persistent private data, account APIs, personalization settings and admin overview. Story and event data are editorial sample sets. Live ingestion, maps, newsletter delivery provider and managed MySQL cutover remain pending configuration.
+The current runnable slice is a responsive editorial home with explicitly editorial sample stories, working Auth.js sign-in, header profile menu, full account dashboard with persistent private data, account APIs, personalization settings and admin overview. Story and event data are editorial sample sets. Live ingestion, maps, newsletter delivery provider and the live GoDaddy managed MySQL configuration remain pending.

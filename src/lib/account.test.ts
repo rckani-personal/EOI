@@ -1,11 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { db } from './db';
 
-const dir = mkdtempSync(path.join(tmpdir(), 'eoi-account-test-'));
-process.env.EOI_ACCOUNT_DATA_DIR = dir;
+// These tests use a real MySQL-compatible database (see compose.yaml). They clean
+// up their own test accounts before they start and after they finish.
+const TEST_EMAILS = ['readera@example.com', 'readerb@example.com'];
+async function cleanupTestAccounts() {
+  await db.user.deleteMany({
+    where: {
+      OR: [
+        { email: { in: TEST_EMAILS } },
+        { email: { startsWith: 'deleted-' } },
+        { email: { startsWith: 'readera@' } },
+        { email: { startsWith: 'readerb@' } },
+      ],
+    },
+  });
+}
 
 import {
   AccountError,
@@ -54,6 +65,10 @@ const eventA = 'carnatic-evening-london-2027';
 
 let userA = '';
 let userB = '';
+
+test.before(async () => {
+  await cleanupTestAccounts();
+});
 
 async function expectAccountError(promise: Promise<unknown>, code: string) {
   await assert.rejects(promise, (err: unknown) => err instanceof AccountError && err.code === code);
@@ -267,6 +282,7 @@ test('data export excludes secrets; deletion removes data and blocks sign-in', a
   assert.ok(after && !after.email.includes('readerb@example.com'));
 });
 
-test.after(() => {
-  rmSync(dir, { recursive: true, force: true });
+test.after(async () => {
+  await cleanupTestAccounts();
+  await db.$disconnect();
 });

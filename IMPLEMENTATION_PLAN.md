@@ -5,8 +5,8 @@
 3. Homepage and navigation — editorial homepage, mobile nav, search, region/category filters (implemented) with header profile menu for guests and signed-in readers.
 4. Discovery and category routes — filters on the home page; dedicated taxonomy pages pending.
 5. Article pages and search — reading routes, related stories, server-backed save for signed-in readers and guest local save (implemented); backed search pending.
-6. Database schema and APIs — MySQL schema, init and account migrations, generated client, seed and read APIs implemented; managed MySQL connection pending GoDaddy configuration.
-7. Authentication and profiles — Google, Facebook (credential-gated), email/password and guest browsing implemented with Auth.js; profile, interests, dashboard, privacy, export and deletion implemented on the server-side account store.
+6. Database schema and APIs — MySQL schema, init and account migrations (including the account-store MySQL migration), generated client, seed and read APIs implemented; account store now uses Prisma; live GoDaddy managed MySQL connection pending GoDaddy configuration.
+7. Authentication and profiles — Google, Facebook (credential-gated), email/password and guest browsing implemented with Auth.js; profile, interests, dashboard, privacy, export and deletion implemented in the Prisma-backed MySQL account store.
 8. Magazines and bookmarks — saved stories, collections and personal/public magazines implemented; public share page at `/magazines/:slug`.
 9. RSS/API ingestion — pending.
 10. AI summaries and cultural intelligence — pending.

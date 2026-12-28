@@ -3,10 +3,11 @@
 The Prisma 7 schema is in `prisma/schema.prisma`. Migrations:
 - `20261218000000_init`: core entities (users/preferences and OAuth sessions, taxonomy, publishers/sources, articles, summaries, magazines, follows/bookmarks/history, editorial features, ingestion jobs/health, admin audit).
 - `20261228000000_account_profile`: product-expansion and account-dashboard entities: `UserProfile` (extended with first/last name, gender, phone, TEXT photo), `UserDisplayPreference`, `UserInterest`, `UserFollow`, `UserSavedStory`, `UserCollection`, `UserRegisteredEvent`, `UserNotificationPreference`, `UserNotification`, `UserPreferredLocation`, plus the earlier addendum tables (`UserSocialAccount`, `UserConsent`, `UserLocationPreference`, events, `EventBookmark`, `EventFollow`, `EventClick`, `AffiliatePartner`, `NewsletterSubscription`).
+- `20261229000000_account_store_mysql`: fields the account store needs beyond the first two migrations: `User.emailVerified`, `User.status`, `User.deletedAt` (email index replaces the unique index because an unverified provider sign-in can create a separate account with the same email), `UserProfile.email`, `preferredLanguages`, `regions`, LONGTEXT `photoUrl`, `Magazine.storySlugs`, newsletter state and audit columns on `NewsletterSubscription`, and the `UserEventActivity` and `UserStoryView` tables.
 
 The generated client uses the MariaDB JavaScript driver adapter, which Prisma recommends for MySQL. GoDaddy injects `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` for its managed database.
 
-## Account dashboard entities (active file store / Prisma mirror)
+## Account dashboard entities (stored in MySQL)
 
 | Entity | Purpose | Key rules |
 |---|---|---|
@@ -21,11 +22,12 @@ The generated client uses the MariaDB JavaScript driver adapter, which Prisma re
 | UserNotificationPreference | Independent notification toggles | Marketing/product announcements off by default |
 | UserNotification | In-app notifications | Read flag, index on (userId, read, createdAt) |
 | UserConsent | Consent per kind with granted/withdrawn timestamps | Unique (userId, kind) |
-| NewsletterSubscription | Newsletter status, categories, regions, language, frequency | Audit trail stored in account document |
+| NewsletterSubscription | Newsletter status, categories, regions, language, frequency, newsletter list, email preference | Audit trail stored in the `audit` column |
 | UserSocialAccount / AuthAccount | Connected OAuth identities | Unique (provider, providerAccountId) |
-| Magazine / MagazineItem (existing) | Personal/public magazines; account store record mirrors title, slug, description, cover, visibility, ordered items | Unique (ownerId, slug) |
-| ReadingHistory | Recently viewed stories with timestamp | Honours reading-history preference |
+| Magazine / MagazineItem (existing) | Personal/public magazines; reader magazines store ordered story slugs in `Magazine.storySlugs` | Unique (ownerId, slug) |
+| ReadingHistory / UserStoryView | Recently viewed stories with timestamp. `UserStoryView` stores story slugs; `ReadingHistory` links to Article rows | Honours reading-history preference |
+| UserEventActivity | Saved events, interested events and followed organizers or venues, stored by slug | Unique (userId, kind, value) |
 
 Design rules: canonical article URLs are unique; external provider IDs are scoped to their source; taxonomy slugs are unique; user-owned records cascade on user deletion; editorial audit records preserve actor and action metadata. Use UTC timestamps. Never store raw passwords; store salted scrypt hashes only. Avoid storing unlicensed full article bodies. Admin views never expose private reading history.
 
-Prisma Client generation and schema validation succeed. Applying migrations and exercising Prisma queries require a reachable MySQL instance, which is not configured on the current GoDaddy deployment; the running app uses the server-side account store documented in `ARCHITECTURE.md`.
+Prisma Client generation, schema validation and all migrations were applied on a local MySQL-compatible database (MariaDB 13.1). GoDaddy Node.js Hosting supplies `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` for the managed database; the app runs `prisma migrate deploy` at startup when they exist.
