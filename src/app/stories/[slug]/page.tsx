@@ -3,7 +3,10 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import StoryActions from './story-actions';
 import AdSlot from '@/components/AdSlot';
 import NewsletterBand from '@/components/NewsletterBand';
+import ProfileMenu from '@/components/ProfileMenu';
 import { libraryBySlug } from '@/lib/library';
+import { currentUser } from '@/lib/session';
+import { recordStoryView } from '@/lib/account-store';
 import { guideImage, guideCreditPage } from '@/lib/guide-images';
 import { bookSearchUrl, tourSearchUrl } from '@/lib/revenue';
 
@@ -29,6 +32,11 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
     .filter(Boolean)
     .slice(0, 3);
 
+  const rec = await currentUser();
+  if (rec) await recordStoryView(rec.id, slug);
+  const signedIn = Boolean(rec);
+  const initialSaved = Boolean(rec?.savedStories.some((s) => s.slug === slug));
+
   return (
     <main className="article-page">
       <header className="article-nav">
@@ -36,9 +44,12 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
           <span className="brand-mark">e</span>
           <span>expressions<span className="brand-of"> of </span>india</span>
         </Link>
-        <Link href="/" className="back-link">
-          <ArrowLeft size={15} /> Back to stories
-        </Link>
+        <div className="page-nav-right">
+          <Link href="/" className="back-link">
+            <ArrowLeft size={15} /> Back to stories
+          </Link>
+          <ProfileMenu />
+        </div>
       </header>
 
       <div className="article-hero">
@@ -59,7 +70,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
         <div className="article-byline">
           <span>EXPRESSIONS OF INDIA</span>
           <span>{entry.readTime}</span>
-          <StoryActions slug={slug} />
+          <StoryActions slug={slug} signedIn={signedIn} initialSaved={initialSaved} />
         </div>
 
         <div className="article-body">
