@@ -398,13 +398,13 @@ model IngestionJob {
 
 model SourceHealth {
   id                String        @id @default(cuid())
-  sourceId          String?       @unique
+  sourceId          String        @unique
   lastSuccessAt     DateTime?
   lastFailureAt     DateTime?
   consecutiveErrors Int           @default(0)
   lastError         String?       @db.Text
   updatedAt         DateTime      @updatedAt
-  source            ContentSource? @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  source            ContentSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
 }
 
 model AdminAuditLog {
