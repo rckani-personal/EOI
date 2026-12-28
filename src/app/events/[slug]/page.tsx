@@ -2,14 +2,19 @@ import Link from 'next/link';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import PageShell from '@/components/PageShell';
+import EventActions from '@/components/EventActions';
+import AccountNotice from '@/components/AccountNotice';
 import { worldEventBySlug } from '@/lib/events';
 
 export default async function EventDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ status?: string; error?: string }>;
 }) {
   const { slug } = await params;
+  const notice = await searchParams;
   const event = worldEventBySlug(slug);
   if (!event) notFound();
 
@@ -19,6 +24,14 @@ export default async function EventDetailPage({
       title={event.title}
       intro={event.summary}
     >
+      <AccountNotice status={notice.status} error={notice.error} />
+
+      <section className="info-section">
+        <h2>Save or follow this event</h2>
+        <p>Sign in to save this event, mark interest or record your registration. Registration itself happens on the official event website.</p>
+        <EventActions slug={event.slug} />
+      </section>
+
       <section className="info-section">
         <h2>Event details</h2>
         <ul className="info-list">

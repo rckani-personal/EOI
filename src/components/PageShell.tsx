@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import LogoMark from '@/components/LogoMark';
+import ProfileMenu from '@/components/ProfileMenu';
 
 const tabs = [
   { href: '/support', label: 'Support' },
@@ -29,9 +30,12 @@ export default function PageShell({
           <LogoMark />
           <span>expressions<span className="brand-of"> of </span>india</span>
         </Link>
-        <Link href="/" className="back-link">
-          <ArrowLeft size={15} /> Back to home
-        </Link>
+        <div className="page-nav-right">
+          <Link href="/" className="back-link">
+            <ArrowLeft size={15} /> Back to home
+          </Link>
+          <ProfileMenu />
+        </div>
       </header>
 
       <section className="info-hero">
