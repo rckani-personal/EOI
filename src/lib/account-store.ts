@@ -1,15 +1,14 @@
 // Account, profile and personalization store.
-// The live GoDaddy deployment has no managed MySQL connection configured yet, so
-// this module persists each user as a JSON document in a server-side data folder
-// (EOI_ACCOUNT_DATA_DIR, default <cwd>/.data/accounts) with atomic writes.
-// Every mutation runs server-side after authentication. Private data is never
-// exposed through public pages. The Prisma schema mirrors these entities for the
-// managed-MySQL cutover.
+// Every account record is stored in the managed MySQL database through Prisma
+// (see prisma/schema.prisma). The loader builds the public account record shape
+// from the normalised tables, and every save writes the record back in one
+// transaction. Every mutation runs server-side after authentication. Private data
+// is never exposed through public pages.
 
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-import { randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
+import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { db } from '@/lib/db';
+import type { Prisma } from '@/generated/prisma/client';
 import { libraryBySlug } from '@/lib/library';
 import { worldEventBySlug } from '@/lib/events';
 import {
@@ -226,13 +225,6 @@ const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '')
 
 const nowIso = () => new Date().toISOString();
 
-function dataDir() {
-  return process.env.EOI_ACCOUNT_DATA_DIR || path.join(process.cwd(), '.data', 'accounts');
-}
-const usersDir = () => path.join(dataDir(), 'users');
-const indexFile = () => path.join(dataDir(), 'index.json');
-const userFile = (id: string) => path.join(usersDir(), `${id}.json`);
-
 let queue: Promise<unknown> = Promise.resolve();
 function serialize<T>(fn: () => Promise<T>): Promise<T> {
   const run = queue.then(fn, fn);
@@ -243,38 +235,72 @@ function serialize<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-async function writeJsonAtomic(file: string, value: unknown) {
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${randomUUID()}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(value, null, 2), 'utf8');
-  await fs.rename(tmp, file);
-}
-
-async function readJson<T>(file: string, fallback: T): Promise<T> {
+function parseList<T>(value: string | null | undefined): T[] {
+  if (!value) return [];
   try {
-    return JSON.parse(await fs.readFile(file, 'utf8')) as T;
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
   } catch {
-    return fallback;
+    return [];
   }
 }
 
-async function readIndex(): Promise<AccountIndexEntry[]> {
-  const data = await readJson<AccountIndexEntry[]>(indexFile(), []);
-  return Array.isArray(data) ? data : [];
+function metaDetail(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  let parsed: unknown = value;
+  if (typeof parsed === 'string') {
+    const raw = parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return raw;
+    }
+  }
+  if (parsed && typeof parsed === 'object' && 'detail' in (parsed as Record<string, unknown>)) {
+    const detail = (parsed as Record<string, unknown>).detail;
+    return typeof detail === 'string' ? detail : '';
+  }
+  return '';
 }
 
-async function saveUser(record: UserAccountRecord) {
-  record.updatedAt = nowIso();
-  await writeJsonAtomic(userFile(record.id), record);
-}
+const dateOrNull = (value: Date | null | undefined) => (value ? value.toISOString() : null);
 
 export function newId() {
-  return randomUUID().replace(/-/g, '').slice(0, 24);
+  return randomBytes(12).toString('hex');
+}
+
+function emptyInterests(): InterestMap {
+  const interests: InterestMap = {};
+  for (const group of INTEREST_GROUPS) interests[group.key] = [];
+  return interests;
+}
+
+function emptyNewsletter(): NewsletterData {
+  return {
+    subscribed: false,
+    newsletters: [],
+    categories: [],
+    regions: [],
+    language: 'en',
+    frequency: 'weekly',
+    emailPreferences: false,
+    consentedAt: null,
+    audit: [],
+  };
+}
+
+function emptyNotificationPrefs(): NotificationPrefs {
+  return {
+    newStories: true,
+    newEvents: true,
+    eventReminders: false,
+    newsletter: false,
+    followedUpdates: false,
+    productAnnouncements: false,
+  };
 }
 
 function emptyProfile(email: string, name: string | null): ProfileData {
-  const interests: InterestMap = {};
-  for (const group of INTEREST_GROUPS) interests[group.key] = [];
   const parts = (name || '').trim().split(/\s+/);
   return {
     firstName: parts[0] || '',
@@ -292,7 +318,7 @@ function emptyProfile(email: string, name: string | null): ProfileData {
     timeZone: '',
     preferredLanguages: [],
     regions: [],
-    interests,
+    interests: emptyInterests(),
   };
 }
 
@@ -344,25 +370,8 @@ function emptyRecord(input: {
     followedOrganizers: [],
     followedVenues: [],
     preferredLocations: [],
-    newsletter: {
-      subscribed: false,
-      newsletters: [],
-      categories: [],
-      regions: [],
-      language: 'en',
-      frequency: 'weekly',
-      emailPreferences: false,
-      consentedAt: null,
-      audit: [],
-    },
-    notificationPrefs: {
-      newStories: true,
-      newEvents: true,
-      eventReminders: false,
-      newsletter: false,
-      followedUpdates: false,
-      productAnnouncements: false,
-    },
+    newsletter: emptyNewsletter(),
+    notificationPrefs: emptyNotificationPrefs(),
     notifications: [],
     consents: [],
     readingHistory: [],
@@ -370,26 +379,445 @@ function emptyRecord(input: {
   };
 }
 
-function indexEntry(rec: UserAccountRecord): AccountIndexEntry {
+// ---- Database mapping -----------------------------------------------------
+
+async function loadRecord(userId: string): Promise<UserAccountRecord | null> {
+  if (!userId || !/^[a-zA-Z0-9_-]+$/.test(userId)) return null;
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    include: {
+      socialAccounts: { orderBy: { createdAt: 'asc' } },
+      profile: true,
+      displayPref: true,
+      interests: true,
+      accountFollows: { orderBy: { createdAt: 'asc' } },
+      savedStories: { orderBy: { savedAt: 'desc' } },
+      collections: { orderBy: { createdAt: 'asc' } },
+      magazines: { orderBy: { createdAt: 'asc' } },
+      registeredEvents: { orderBy: { registeredAt: 'asc' } },
+      notificationPref: true,
+      notifications: { orderBy: { createdAt: 'desc' } },
+      preferredLocations: { orderBy: { createdAt: 'asc' } },
+      consents: { orderBy: { createdAt: 'asc' } },
+      newsletterSubs: { orderBy: { createdAt: 'asc' } },
+      auditEntries: { where: { entityType: 'User' }, orderBy: { createdAt: 'asc' } },
+      eventActivity: { orderBy: { createdAt: 'asc' } },
+      storyViews: { orderBy: { viewedAt: 'desc' } },
+    },
+  });
+  if (!user || user.status === 'deleted') return null;
+
+  const profile = user.profile;
+  const interests = emptyInterests();
+  for (const row of user.interests) {
+    if (!interests[row.groupKey]) interests[row.groupKey] = [];
+    if (!interests[row.groupKey].includes(row.value)) interests[row.groupKey].push(row.value);
+  }
+  const pref = user.displayPref;
+  const notif = user.notificationPref;
+  const nlRow = user.newsletterSubs[0];
+  const activity = (kind: string) => user.eventActivity.filter((a) => a.kind === kind).map((a) => a.value);
+  const frequency = NEWSLETTER_FREQUENCIES.includes((nlRow?.frequency || '') as NewsletterData['frequency'])
+    ? (nlRow!.frequency as NewsletterData['frequency'])
+    : 'weekly';
+
   return {
-    id: rec.id,
-    email: rec.email,
-    name: rec.profile.displayName || rec.name || null,
-    image: rec.profile.photoUrl || rec.image || null,
-    role: rec.role,
-    status: rec.status,
-    createdAt: rec.createdAt,
-    accounts: rec.accounts.map((a) => ({ provider: a.provider, providerAccountId: a.providerAccountId })),
+    id: user.id,
+    email: user.email,
+    emailVerified: user.emailVerified,
+    name: user.name,
+    image: user.image,
+    passwordHash: user.passwordHash,
+    role: user.role,
+    status: user.status === 'suspended' ? 'suspended' : 'active',
+    tokenVersion: pref?.tokenVersion ?? 1,
+    createdAt: user.createdAt.toISOString(),
+    updatedAt: user.updatedAt.toISOString(),
+    accounts: user.socialAccounts.map((a) => ({
+      provider: a.provider,
+      providerAccountId: a.providerAccountId,
+      email: a.email ?? undefined,
+      displayName: a.displayName ?? undefined,
+      photoUrl: a.photoUrl ?? undefined,
+      connectedAt: a.createdAt.toISOString(),
+    })),
+    profile: {
+      firstName: profile?.firstName ?? '',
+      lastName: profile?.lastName ?? '',
+      displayName: profile?.displayName ?? '',
+      photoUrl: profile?.photoUrl ?? '',
+      bio: profile?.biography ?? '',
+      dateOfBirth: profile?.dateOfBirth ? profile.dateOfBirth.toISOString().slice(0, 10) : '',
+      gender: profile?.gender ?? '',
+      email: profile?.email ?? user.email,
+      phone: profile?.phone ?? '',
+      country: profile?.country ?? '',
+      state: profile?.state ?? '',
+      city: profile?.city ?? '',
+      timeZone: profile?.timeZone ?? '',
+      preferredLanguages: parseList<string>(profile?.preferredLanguages),
+      regions: parseList<string>(profile?.regions),
+      interests,
+    },
+    preferences: {
+      language: pref?.language ?? 'en',
+      dateFormat: (pref?.dateFormat ?? 'DMY') as PreferenceData['dateFormat'],
+      timeFormat: (pref?.timeFormat ?? '12h') as PreferenceData['timeFormat'],
+      theme: (pref?.theme ?? 'system') as PreferenceData['theme'],
+      contentDisplay: (pref?.contentDisplay ?? 'comfortable') as PreferenceData['contentDisplay'],
+      personalizationEnabled: pref?.personalizationEnabled ?? true,
+      readingHistoryEnabled: pref?.readingHistoryEnabled ?? true,
+      profileVisibility: (pref?.profileVisibility ?? 'private') as PreferenceData['profileVisibility'],
+      publicMagazinesDefault: pref?.publicMagazinesDefault ?? false,
+    },
+    follows: user.accountFollows.map((f) => ({
+      kind: f.kind as FollowKind,
+      slug: f.slug,
+      label: f.label ?? f.slug,
+      createdAt: f.createdAt.toISOString(),
+    })),
+    savedStories: user.savedStories.map((s) => ({
+      slug: s.storySlug,
+      collectionId: s.collectionId,
+      savedAt: s.savedAt.toISOString(),
+    })),
+    collections: user.collections.map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description ?? '',
+      createdAt: c.createdAt.toISOString(),
+    })),
+    magazines: user.magazines.map((m) => ({
+      id: m.id,
+      slug: m.slug,
+      title: m.title,
+      description: m.description ?? '',
+      coverUrl: m.coverUrl ?? '',
+      visibility: m.visibility as MagazineRecord['visibility'],
+      items: parseList<string>(m.storySlugs),
+      createdAt: m.createdAt.toISOString(),
+      updatedAt: m.updatedAt.toISOString(),
+    })),
+    savedEvents: activity('saved'),
+    interestedEvents: activity('interested'),
+    registeredEvents: user.registeredEvents.map((r) => ({
+      slug: r.eventSlug,
+      note: r.note ?? '',
+      registeredAt: r.registeredAt.toISOString(),
+    })),
+    followedOrganizers: activity('organizer'),
+    followedVenues: activity('venue'),
+    preferredLocations: user.preferredLocations.map((l) => ({ city: l.city ?? '', country: l.country ?? '' })),
+    newsletter: nlRow
+      ? {
+          subscribed: nlRow.subscribed,
+          newsletters: parseList<string>(nlRow.newsletters),
+          categories: parseList<string>(nlRow.categories),
+          regions: parseList<string>(nlRow.regions),
+          language: nlRow.language ?? 'en',
+          frequency,
+          emailPreferences: nlRow.emailPreferences,
+          consentedAt: dateOrNull(nlRow.consentedAt),
+          audit: parseList<AuditItem>(nlRow.audit),
+        }
+      : emptyNewsletter(),
+    notificationPrefs: notif
+      ? {
+          newStories: notif.newStories,
+          newEvents: notif.newEvents,
+          eventReminders: notif.eventReminders,
+          newsletter: notif.newsletter,
+          followedUpdates: notif.followedUpdates,
+          productAnnouncements: notif.productAnnouncements,
+        }
+      : emptyNotificationPrefs(),
+    notifications: user.notifications.map((n) => ({
+      id: n.id,
+      title: n.title,
+      body: n.body ?? '',
+      href: n.href ?? '',
+      createdAt: n.createdAt.toISOString(),
+      read: n.read,
+    })),
+    consents: user.consents.map((c) => ({
+      kind: c.kind,
+      granted: c.granted,
+      grantedAt: dateOrNull(c.grantedAt),
+      withdrawnAt: dateOrNull(c.withdrawnAt),
+      updatedAt: c.updatedAt.toISOString(),
+    })),
+    readingHistory: user.storyViews.map((h) => ({ slug: h.storySlug, viewedAt: h.viewedAt.toISOString() })),
+    auditLog: user.auditEntries.map((a) => ({ at: a.createdAt.toISOString(), action: a.action, detail: metaDetail(a.metadata) })),
   };
 }
 
-async function upsertIndex(rec: UserAccountRecord) {
-  const index = await readIndex();
-  const entry = indexEntry(rec);
-  const at = index.findIndex((e) => e.id === rec.id);
-  if (at >= 0) index[at] = entry;
-  else index.push(entry);
-  await writeJsonAtomic(indexFile(), index);
+async function saveRecord(rec: UserAccountRecord) {
+  const now = new Date();
+  rec.updatedAt = now.toISOString();
+  const p = rec.profile;
+  const profileFields = {
+    firstName: p.firstName || null,
+    lastName: p.lastName || null,
+    displayName: p.displayName || null,
+    photoUrl: p.photoUrl || null,
+    email: p.email || null,
+    country: p.country || null,
+    state: p.state || null,
+    city: p.city || null,
+    preferredLanguage: p.preferredLanguages[0] || null,
+    preferredLanguages: JSON.stringify(p.preferredLanguages),
+    regions: JSON.stringify(p.regions),
+    timeZone: p.timeZone || null,
+    dateOfBirth: p.dateOfBirth ? new Date(`${p.dateOfBirth}T00:00:00.000Z`) : null,
+    gender: p.gender || null,
+    phone: p.phone || null,
+    biography: p.bio || null,
+  };
+  const pref = rec.preferences;
+  const prefFields = {
+    language: pref.language,
+    dateFormat: pref.dateFormat,
+    timeFormat: pref.timeFormat,
+    theme: pref.theme,
+    contentDisplay: pref.contentDisplay,
+    personalizationEnabled: pref.personalizationEnabled,
+    readingHistoryEnabled: pref.readingHistoryEnabled,
+    profileVisibility: pref.profileVisibility,
+    publicMagazinesDefault: pref.publicMagazinesDefault,
+    tokenVersion: rec.tokenVersion,
+  };
+  const np = rec.notificationPrefs;
+  const npFields = {
+    newStories: np.newStories,
+    newEvents: np.newEvents,
+    eventReminders: np.eventReminders,
+    newsletter: np.newsletter,
+    followedUpdates: np.followedUpdates,
+    productAnnouncements: np.productAnnouncements,
+  };
+  const nl = rec.newsletter;
+  const interestRows = Object.entries(p.interests).flatMap(([groupKey, values]) =>
+    values.map((value) => ({ userId: rec.id, groupKey, value })),
+  );
+  const activityRows = [
+    ...rec.savedEvents.map((value) => ({ userId: rec.id, kind: 'saved', value })),
+    ...rec.interestedEvents.map((value) => ({ userId: rec.id, kind: 'interested', value })),
+    ...rec.followedOrganizers.map((value) => ({ userId: rec.id, kind: 'organizer', value })),
+    ...rec.followedVenues.map((value) => ({ userId: rec.id, kind: 'venue', value })),
+  ];
+
+  await db.$transaction(async (tx) => {
+    const userFields = {
+      email: rec.email,
+      emailVerified: rec.emailVerified,
+      status: rec.status,
+      name: rec.name,
+      image: rec.image,
+      passwordHash: rec.passwordHash,
+      role: rec.role,
+      updatedAt: now,
+    };
+    await tx.user.upsert({
+      where: { id: rec.id },
+      create: { id: rec.id, ...userFields, createdAt: new Date(rec.createdAt) },
+      update: userFields,
+    });
+    await tx.userProfile.upsert({
+      where: { userId: rec.id },
+      create: { userId: rec.id, ...profileFields },
+      update: profileFields,
+    });
+    await tx.userDisplayPreference.upsert({
+      where: { userId: rec.id },
+      create: { userId: rec.id, ...prefFields },
+      update: prefFields,
+    });
+    await tx.userNotificationPreference.upsert({
+      where: { userId: rec.id },
+      create: { userId: rec.id, ...npFields },
+      update: npFields,
+    });
+
+    await tx.userSocialAccount.deleteMany({ where: { userId: rec.id } });
+    if (rec.accounts.length) {
+      await tx.userSocialAccount.createMany({
+        data: rec.accounts.map((a) => ({
+          userId: rec.id,
+          provider: a.provider,
+          providerAccountId: a.providerAccountId,
+          email: a.email || null,
+          displayName: a.displayName || null,
+          photoUrl: a.photoUrl || null,
+          createdAt: new Date(a.connectedAt),
+          updatedAt: now,
+        })),
+      });
+    }
+
+    await tx.userInterest.deleteMany({ where: { userId: rec.id } });
+    if (interestRows.length) await tx.userInterest.createMany({ data: interestRows });
+
+    await tx.userFollow.deleteMany({ where: { userId: rec.id } });
+    if (rec.follows.length) {
+      await tx.userFollow.createMany({
+        data: rec.follows.map((f) => ({ userId: rec.id, kind: f.kind, slug: f.slug, label: f.label, createdAt: new Date(f.createdAt) })),
+      });
+    }
+
+    await tx.userSavedStory.deleteMany({ where: { userId: rec.id } });
+    await tx.userCollection.deleteMany({ where: { userId: rec.id } });
+    if (rec.collections.length) {
+      await tx.userCollection.createMany({
+        data: rec.collections.map((c) => ({
+          id: c.id,
+          userId: rec.id,
+          name: c.name,
+          description: c.description || null,
+          createdAt: new Date(c.createdAt),
+          updatedAt: now,
+        })),
+      });
+    }
+    if (rec.savedStories.length) {
+      await tx.userSavedStory.createMany({
+        data: rec.savedStories.map((s) => ({
+          userId: rec.id,
+          storySlug: s.slug,
+          collectionId: s.collectionId,
+          savedAt: new Date(s.savedAt),
+        })),
+      });
+    }
+
+    await tx.magazine.deleteMany({ where: { ownerId: rec.id } });
+    if (rec.magazines.length) {
+      await tx.magazine.createMany({
+        data: rec.magazines.map((m) => ({
+          id: m.id,
+          ownerId: rec.id,
+          title: m.title,
+          slug: m.slug,
+          description: m.description || null,
+          coverUrl: m.coverUrl || null,
+          storySlugs: JSON.stringify(m.items),
+          visibility: m.visibility,
+          createdAt: new Date(m.createdAt),
+          updatedAt: new Date(m.updatedAt),
+        })),
+      });
+    }
+
+    await tx.userRegisteredEvent.deleteMany({ where: { userId: rec.id } });
+    if (rec.registeredEvents.length) {
+      await tx.userRegisteredEvent.createMany({
+        data: rec.registeredEvents.map((r) => ({
+          userId: rec.id,
+          eventSlug: r.slug,
+          note: r.note || null,
+          registeredAt: new Date(r.registeredAt),
+        })),
+      });
+    }
+
+    await tx.userEventActivity.deleteMany({ where: { userId: rec.id } });
+    if (activityRows.length) await tx.userEventActivity.createMany({ data: activityRows });
+
+    await tx.userPreferredLocation.deleteMany({ where: { userId: rec.id } });
+    if (rec.preferredLocations.length) {
+      await tx.userPreferredLocation.createMany({
+        data: rec.preferredLocations.map((l) => ({ userId: rec.id, city: l.city || null, country: l.country || null })),
+      });
+    }
+
+    await tx.userNotification.deleteMany({ where: { userId: rec.id } });
+    if (rec.notifications.length) {
+      await tx.userNotification.createMany({
+        data: rec.notifications.map((n) => ({
+          id: n.id,
+          userId: rec.id,
+          title: n.title,
+          body: n.body,
+          href: n.href,
+          read: n.read,
+          createdAt: new Date(n.createdAt),
+        })),
+      });
+    }
+
+    await tx.userConsent.deleteMany({ where: { userId: rec.id } });
+    if (rec.consents.length) {
+      await tx.userConsent.createMany({
+        data: rec.consents.map((c) => ({
+          userId: rec.id,
+          kind: c.kind,
+          granted: c.granted,
+          grantedAt: c.grantedAt ? new Date(c.grantedAt) : null,
+          withdrawnAt: c.withdrawnAt ? new Date(c.withdrawnAt) : null,
+          updatedAt: new Date(c.updatedAt),
+        })),
+      });
+    }
+
+    await tx.userStoryView.deleteMany({ where: { userId: rec.id } });
+    if (rec.readingHistory.length) {
+      await tx.userStoryView.createMany({
+        data: rec.readingHistory.map((h) => ({ userId: rec.id, storySlug: h.slug, viewedAt: new Date(h.viewedAt) })),
+      });
+    }
+
+    await tx.newsletterSubscription.deleteMany({ where: { userId: rec.id } });
+    await tx.newsletterSubscription.create({
+      data: {
+        userId: rec.id,
+        email: rec.email,
+        frequency: nl.frequency,
+        categories: JSON.stringify(nl.categories),
+        regions: JSON.stringify(nl.regions),
+        language: nl.language,
+        verified: rec.emailVerified,
+        subscribed: nl.subscribed,
+        newsletters: JSON.stringify(nl.newsletters),
+        emailPreferences: nl.emailPreferences,
+        audit: JSON.stringify(nl.audit),
+        consentedAt: nl.consentedAt ? new Date(nl.consentedAt) : null,
+        updatedAt: now,
+      },
+    });
+
+    await tx.adminAuditLog.deleteMany({ where: { entityType: 'User', entityId: rec.id } });
+    if (rec.auditLog.length) {
+      await tx.adminAuditLog.createMany({
+        data: rec.auditLog.map((a) => ({
+          actorId: rec.id,
+          action: a.action,
+          entityType: 'User',
+          entityId: rec.id,
+          metadata: { detail: a.detail },
+          createdAt: new Date(a.at),
+        })),
+      });
+    }
+  });
+}
+
+async function deleteUserRows(tx: Prisma.TransactionClient, userId: string) {
+  await tx.userSavedStory.deleteMany({ where: { userId } });
+  await tx.userCollection.deleteMany({ where: { userId } });
+  await tx.userInterest.deleteMany({ where: { userId } });
+  await tx.userFollow.deleteMany({ where: { userId } });
+  await tx.magazine.deleteMany({ where: { ownerId: userId } });
+  await tx.userRegisteredEvent.deleteMany({ where: { userId } });
+  await tx.userEventActivity.deleteMany({ where: { userId } });
+  await tx.userPreferredLocation.deleteMany({ where: { userId } });
+  await tx.userNotification.deleteMany({ where: { userId } });
+  await tx.userConsent.deleteMany({ where: { userId } });
+  await tx.userStoryView.deleteMany({ where: { userId } });
+  await tx.userSocialAccount.deleteMany({ where: { userId } });
+  await tx.newsletterSubscription.deleteMany({ where: { userId } });
+  await tx.adminAuditLog.deleteMany({ where: { entityType: 'User', entityId: userId } });
+  await tx.userProfile.deleteMany({ where: { userId } });
+  await tx.userDisplayPreference.deleteMany({ where: { userId } });
+  await tx.userNotificationPreference.deleteMany({ where: { userId } });
 }
 
 // ---- Passwords and tokens -------------------------------------------------
@@ -432,15 +860,18 @@ export function clearRateLimit(key: string) {
 // ---- Users and identities -------------------------------------------------
 
 export async function getUserById(userId: string): Promise<UserAccountRecord | null> {
-  if (!userId || !/^[a-zA-Z0-9_-]+$/.test(userId)) return null;
-  const rec = await readJson<UserAccountRecord | null>(userFile(userId), null);
-  return rec && rec.id === userId ? rec : null;
+  return loadRecord(userId);
 }
 
 export async function findUserByEmail(email: string): Promise<UserAccountRecord | null> {
-  const index = await readIndex();
-  const hit = index.find((e) => e.status !== 'deleted' && e.email.toLowerCase() === email.toLowerCase());
-  return hit ? getUserById(hit.id) : null;
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return null;
+  const hit = await db.user.findFirst({
+    where: { email: normalized, status: { not: 'deleted' } },
+    select: { id: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  return hit ? loadRecord(hit.id) : null;
 }
 
 export async function ensureOAuthUser(input: {
@@ -452,14 +883,12 @@ export async function ensureOAuthUser(input: {
   emailVerified: boolean;
 }): Promise<UserAccountRecord> {
   return serialize(async () => {
-    const index = await readIndex();
-    const linked = index.find(
-      (e) =>
-        e.status !== 'deleted' &&
-        e.accounts.some((a) => a.provider === input.provider && a.providerAccountId === input.providerAccountId),
-    );
+    const linked = await db.userSocialAccount.findFirst({
+      where: { provider: input.provider, providerAccountId: input.providerAccountId },
+      select: { userId: true },
+    });
     if (linked) {
-      const rec = await getUserById(linked.id);
+      const rec = await loadRecord(linked.userId);
       if (rec) {
         if (rec.status !== 'active') throw new AccountError('account_suspended', 'This account is suspended.', 403);
         const acct = rec.accounts.find((a) => a.provider === input.provider && a.providerAccountId === input.providerAccountId);
@@ -469,7 +898,7 @@ export async function ensureOAuthUser(input: {
           acct.photoUrl = input.image || acct.photoUrl;
         }
         if (input.email && !rec.email) rec.email = input.email;
-        await saveUser(rec);
+        await saveRecord(rec);
         return rec;
       }
     }
@@ -478,10 +907,10 @@ export async function ensureOAuthUser(input: {
     // Account linking rule: link automatically only when the email is verified by
     // the provider (Google verified_email) and a local account owns that email.
     const existing = input.emailVerified
-      ? index.find((e) => e.status !== 'deleted' && e.email.toLowerCase() === email)
-      : undefined;
+      ? await db.user.findFirst({ where: { email, status: { not: 'deleted' } }, select: { id: true }, orderBy: { createdAt: 'asc' } })
+      : null;
     if (existing) {
-      const rec = await getUserById(existing.id);
+      const rec = await loadRecord(existing.id);
       if (!rec) throw new AccountError('account_error', 'Account could not be loaded.', 500);
       if (rec.status !== 'active') throw new AccountError('account_suspended', 'This account is suspended.', 403);
       if (!rec.accounts.some((a) => a.provider === input.provider && a.providerAccountId === input.providerAccountId)) {
@@ -496,8 +925,7 @@ export async function ensureOAuthUser(input: {
       }
       rec.emailVerified = true;
       rec.auditLog.push({ at: nowIso(), action: 'account.linked', detail: `${input.provider} linked` });
-      await saveUser(rec);
-      await upsertIndex(rec);
+      await saveRecord(rec);
       return rec;
     }
     const rec = emptyRecord({
@@ -509,8 +937,7 @@ export async function ensureOAuthUser(input: {
       providerAccountId: input.providerAccountId,
     });
     rec.auditLog.push({ at: nowIso(), action: 'account.created', detail: `Created via ${input.provider}` });
-    await saveUser(rec);
-    await upsertIndex(rec);
+    await saveRecord(rec);
     return rec;
   });
 }
@@ -523,15 +950,13 @@ export async function registerUser(input: { email: string; password: string; nam
   if (password.length < 8 || password.length > 128) throw new AccountError('weak_password', 'Use a password of 8 to 128 characters.');
   if (!checkRateLimit(`register:${email}`, 5)) throw new AccountError('rate_limited', 'Too many attempts. Try again later.', 429);
   return serialize(async () => {
-    const index = await readIndex();
-    if (index.some((e) => e.status !== 'deleted' && e.email.toLowerCase() === email)) {
+    const existing = await db.user.findFirst({ where: { email, status: { not: 'deleted' } }, select: { id: true } });
+    if (existing) {
       throw new AccountError('email_in_use', 'An account already exists for this email. Sign in instead.', 409);
     }
     const rec = emptyRecord({ email, name, emailVerified: false });
     rec.passwordHash = await hashPassword(password);
     rec.auditLog.push({ at: nowIso(), action: 'account.created', detail: 'Created with email and password' });
-    await saveUser(rec);
-    await upsertIndex(rec);
     // Welcome in-app notice is a transactional account message, not marketing.
     rec.notifications.unshift({
       id: newId(),
@@ -541,7 +966,7 @@ export async function registerUser(input: { email: string; password: string; nam
       createdAt: nowIso(),
       read: false,
     });
-    await saveUser(rec);
+    await saveRecord(rec);
     return rec;
   });
 }
@@ -563,11 +988,11 @@ export async function mutateUser<T>(
   fn: (rec: UserAccountRecord) => T | Promise<T>,
 ): Promise<T> {
   return serialize(async () => {
-    const rec = await getUserById(userId);
+    const rec = await loadRecord(userId);
     if (!rec) throw new AccountError('not_found', 'Account not found.', 404);
     if (rec.status !== 'active') throw new AccountError('account_suspended', 'This account is suspended.', 403);
     const result = await fn(rec);
-    await saveUser(rec);
+    await saveRecord(rec);
     return result;
   });
 }
@@ -954,18 +1379,27 @@ export async function reorderMagazineItem(userId: string, id: string, slugInput:
 }
 
 export async function getPublicMagazine(slug: string) {
-  const index = await readIndex();
-  for (const entry of index) {
-    if (entry.status === 'deleted') continue;
-    const rec = await getUserById(entry.id);
-    if (!rec) continue;
-    const mag = rec.magazines.find((m) => m.slug === slug);
-    if (mag) {
-      if (mag.visibility === 'PRIVATE') return null;
-      return { magazine: mag, ownerName: rec.profile.displayName || rec.name || 'An Expressions of India reader' };
-    }
-  }
-  return null;
+  if (!slug) return null;
+  const mag = await db.magazine.findFirst({
+    where: { slug, visibility: { not: 'PRIVATE' }, owner: { status: { not: 'deleted' } } },
+    include: { owner: { include: { profile: true } } },
+  });
+  if (!mag) return null;
+  const ownerName = mag.owner.profile?.displayName || mag.owner.name || 'An Expressions of India reader';
+  return {
+    magazine: {
+      id: mag.id,
+      slug: mag.slug,
+      title: mag.title,
+      description: mag.description ?? '',
+      coverUrl: mag.coverUrl ?? '',
+      visibility: mag.visibility as MagazineRecord['visibility'],
+      items: parseList<string>(mag.storySlugs),
+      createdAt: mag.createdAt.toISOString(),
+      updatedAt: mag.updatedAt.toISOString(),
+    },
+    ownerName,
+  };
 }
 
 // ---- Events ---------------------------------------------------------------
@@ -1299,34 +1733,49 @@ export async function exportUserData(userId: string) {
 export async function deleteAccount(userId: string, confirmationInput: unknown) {
   const confirmation = str(confirmationInput, 120).toLowerCase();
   return serialize(async () => {
-    const rec = await getUserById(userId);
+    const rec = await loadRecord(userId);
     if (!rec) throw new AccountError('not_found', 'Account not found.', 404);
     if (confirmation !== rec.email.toLowerCase() && confirmation !== 'delete') {
       throw new AccountError('confirm_required', 'Type your email address to confirm account deletion.');
     }
-    const index = await readIndex();
-    const at = index.findIndex((e) => e.id === rec.id);
-    if (at >= 0) {
-      index[at] = {
-        id: rec.id,
-        email: `deleted-${rec.id}@deleted.invalid`,
-        name: 'Deleted account',
-        image: null,
-        role: 'READER',
-        status: 'deleted',
-        createdAt: rec.createdAt,
-        deletedAt: nowIso(),
-        accounts: [],
-      };
-    }
-    await writeJsonAtomic(indexFile(), index);
-    await fs.rm(userFile(rec.id), { force: true });
-    await fs.mkdir(dataDir(), { recursive: true });
-    const logFile = path.join(dataDir(), 'deletions.json');
-    const log = await readJson<{ id: string; requestedAt: string; completedAt: string }[]>(logFile, []);
-    log.push({ id: rec.id, requestedAt: nowIso(), completedAt: nowIso() });
-    await writeJsonAtomic(logFile, log);
+    const now = new Date();
+    await db.$transaction(async (tx) => {
+      await deleteUserRows(tx, rec.id);
+      await tx.user.update({
+        where: { id: rec.id },
+        data: {
+          email: `deleted-${rec.id}@deleted.invalid`,
+          name: 'Deleted account',
+          image: null,
+          role: 'READER',
+          status: 'deleted',
+          deletedAt: now,
+          emailVerified: false,
+          passwordHash: null,
+          updatedAt: now,
+        },
+      });
+      await tx.adminAuditLog.create({
+        data: {
+          actorId: rec.id,
+          action: 'account.deleted',
+          entityType: 'User',
+          entityId: rec.id,
+          metadata: { detail: 'Account deleted' },
+          createdAt: now,
+        },
+      });
+    });
     return { deleted: true };
+  });
+}
+
+// Imports one record from the old JSON file store. Used by scripts/import-accounts.ts.
+export async function importAccountRecord(record: UserAccountRecord) {
+  return serialize(async () => {
+    const existing = await db.user.findUnique({ where: { id: record.id }, select: { id: true } });
+    await saveRecord(record);
+    return { id: record.id, created: !existing };
   });
 }
 
@@ -1338,61 +1787,80 @@ export async function isAdmin(userId: string): Promise<boolean> {
 }
 
 export async function adminListUsers(query = '') {
-  const index = await readIndex();
+  const users = await db.user.findMany({
+    include: {
+      socialAccounts: { select: { provider: true, providerAccountId: true } },
+      profile: { select: { displayName: true, photoUrl: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
   const q = query.trim().toLowerCase();
-  const rows = [];
-  for (const e of index) {
-    if (q && !`${e.email} ${e.name || ''} ${e.id}`.toLowerCase().includes(q)) continue;
-    rows.push(e);
+  const rows: AccountIndexEntry[] = [];
+  for (const u of users) {
+    const status: AccountIndexEntry['status'] =
+      u.status === 'deleted' ? 'deleted' : u.status === 'suspended' ? 'suspended' : 'active';
+    const entry: AccountIndexEntry = {
+      id: u.id,
+      email: u.email,
+      name: u.profile?.displayName || u.name || null,
+      image: u.profile?.photoUrl || u.image || null,
+      role: u.role,
+      status,
+      createdAt: u.createdAt.toISOString(),
+      ...(u.deletedAt ? { deletedAt: u.deletedAt.toISOString() } : {}),
+      accounts: u.socialAccounts.map((a) => ({ provider: a.provider, providerAccountId: a.providerAccountId })),
+    };
+    if (q && !`${entry.email} ${entry.name || ''} ${entry.id}`.toLowerCase().includes(q)) continue;
+    rows.push(entry);
   }
-  return rows.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 100);
+  return rows.slice(0, 100);
 }
 
 export async function adminSetUserStatus(userId: string, statusInput: unknown) {
   const status = statusInput === 'suspended' ? 'suspended' : 'active';
   return serialize(async () => {
-    const rec = await getUserById(userId);
+    const rec = await loadRecord(userId);
     if (!rec) throw new AccountError('not_found', 'Account not found.', 404);
     rec.status = status;
     rec.tokenVersion += 1;
     rec.auditLog.push({ at: nowIso(), action: 'admin.status', detail: `Status set to ${status}` });
-    await saveUser(rec);
-    await upsertIndex(rec);
+    await saveRecord(rec);
     return { id: rec.id, status };
   });
 }
 
 export async function adminNewsletterOverview() {
-  const index = await readIndex();
+  const [total, subs] = await Promise.all([
+    db.user.count({ where: { status: { not: 'deleted' } } }),
+    db.newsletterSubscription.findMany({
+      where: { subscribed: true, user: { status: { not: 'deleted' } } },
+      select: { newsletters: true },
+    }),
+  ]);
   const counts: Record<string, number> = {};
-  let subscribed = 0;
-  let total = 0;
-  for (const e of index) {
-    if (e.status === 'deleted') continue;
-    const rec = await getUserById(e.id);
-    if (!rec) continue;
-    total += 1;
-    if (rec.newsletter.subscribed) {
-      subscribed += 1;
-      for (const id of rec.newsletter.newsletters) counts[id] = (counts[id] || 0) + 1;
-    }
+  for (const sub of subs) {
+    for (const id of parseList<string>(sub.newsletters)) counts[id] = (counts[id] || 0) + 1;
   }
-  return { totalUsers: total, subscribed, counts };
+  return { totalUsers: total, subscribed: subs.length, counts };
 }
 
 export async function adminListPublicMagazines() {
-  const index = await readIndex();
-  const rows: { ownerId: string; ownerEmail: string; id: string; slug: string; title: string; visibility: string; items: number; updatedAt: string }[] = [];
-  for (const e of index) {
-    if (e.status === 'deleted') continue;
-    const rec = await getUserById(e.id);
-    if (!rec) continue;
-    for (const m of rec.magazines) {
-      if (m.visibility === 'PRIVATE') continue;
-      rows.push({ ownerId: rec.id, ownerEmail: rec.email, id: m.id, slug: m.slug, title: m.title, visibility: m.visibility, items: m.items.length, updatedAt: m.updatedAt });
-    }
-  }
-  return rows.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)).slice(0, 100);
+  const mags = await db.magazine.findMany({
+    where: { visibility: { not: 'PRIVATE' }, owner: { status: { not: 'deleted' } } },
+    include: { owner: { select: { id: true, email: true } } },
+    orderBy: { updatedAt: 'desc' },
+    take: 100,
+  });
+  return mags.map((m) => ({
+    ownerId: m.owner.id,
+    ownerEmail: m.owner.email,
+    id: m.id,
+    slug: m.slug,
+    title: m.title,
+    visibility: m.visibility as string,
+    items: parseList<string>(m.storySlugs).length,
+    updatedAt: m.updatedAt.toISOString(),
+  }));
 }
 
 export async function adminModerateMagazine(ownerId: string, magazineId: string, action: unknown) {
@@ -1408,7 +1876,16 @@ export async function adminModerateMagazine(ownerId: string, magazineId: string,
 }
 
 export async function adminListDeletionRequests() {
-  return readJson<{ id: string; requestedAt: string; completedAt: string }[]>(path.join(dataDir(), 'deletions.json'), []);
+  const rows = await db.adminAuditLog.findMany({
+    where: { action: 'account.deleted', entityType: 'User' },
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+  });
+  return rows.map((r) => ({
+    id: r.entityId || '',
+    requestedAt: r.createdAt.toISOString(),
+    completedAt: r.createdAt.toISOString(),
+  }));
 }
 
 export function notificationTypes() {
