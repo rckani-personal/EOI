@@ -1,1 +1,1 @@
-CONTENT_PLACEHOLDER
+test content 12345
