@@ -4,7 +4,7 @@
       "command": "npm start"
     },
     "build": {
-      "command": "rm -rf .next && NODE_ENV=production npm run build"
+      "command": "NODE_ENV=production npm run build"
     },
     "serve": {
       "command": "npm start"
