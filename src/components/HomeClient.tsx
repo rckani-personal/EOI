@@ -1,1 +1,412 @@
-J3VzZSBjbGllbnQnOwppbXBvcnQgeyB1c2VNZW1vLCB1c2VTdGF0ZSwgdHlwZSBSZWFjdE5vZGUgfSBmcm9tICdyZWFjdCc7CmltcG9ydCB7IEFycm93RG93biwgQXJyb3dSaWdodCwgQm9va21hcmssIENoZWNrLCBDaGV2cm9uRG93biwgTWVudSwgU2VhcmNoLCBYIH0gZnJvbSAnbHVjaWRlLXJlYWN0JzsKaW1wb3J0IHsgbGlicmFyeSwgbGlicmFyeUJ5U2x1ZywgY2F0ZWdvcmllcywgcmVnaW9ucyB9IGZyb20gJ0AvbGliL2xpYnJhcnknOwppbXBvcnQgeyBndWlkZUltYWdlIH0gZnJvbSAnQC9saWIvZ3VpZGUtaW1hZ2VzJzsKaW1wb3J0IEFkU2xvdCBmcm9tICdAL2NvbXBvbmVudHMvQWRTbG90JzsKaW1wb3J0IE5ld3NsZXR0ZXJCYW5kIGZyb20gJ0AvY29tcG9uZW50cy9OZXdzbGV0dGVyQmFuZCc7CmltcG9ydCBMb2dvTWFyayBmcm9tICdAL2NvbXBvbmVudHMvTG9nb01hcmsnOwoKY29uc3QgUEFHRV9TSVpFID0gMjQ7Cgpjb25zdCBpbWcgPSAoaWQ6IHN0cmluZywgdyA9IDEyMDApID0+Cg==Y2FyZCByZWdpb24tb25lIiBvbkNsaWNrPXsoKSA9PiB7IHNldEFjdGl2ZVJlZ2lvbignQXNzYW0nKTsgc2V0QWN0aXZlQ2F0ZWdvcnkoJycpOyBzZXRWaXNpYmxlKFBBR0VfU0laRSk7IH19PgogICAgICAgICAgICA8aW1nIHNyYz17aW1nKCdwaG90by0xNTE4MDA1MDIwOTUxLWVjY2I0OTRhZDc0MicsIDcwMCl9IGFsdD0iTm9ydGgtRWFzdCBJbmRpYSBsYW5kc2NhcGUiIC8+CiAgICAgICAgICAgIDxzcGFuPjAxIOKAlCBOT1JUSCBFQVNUPC9zcGFuPjxzdHJvbmc+QXNzYW08L3N0cm9uZz4KICAgICAgICAgIDwvYT4KICAgICAgICAgIDxhIGhyZWY9IiNsaWJyYXJ5IiBjbGFzc05hbWU9InJlZ2lvbi1jYXJkIHJlZ2lvbi10d28iIG9uQ2xpY2s9eygpID0+IHsgc2V0QWN0aXZlUmVnaW9uKCdUYW1pbCBOYWR1Jyk7IHNldEFjdGl2ZUNhdGVnb3J5KCcnKTsgc2V0VmlzaWJsZShQQUdFX1NJWkUpOyB9fT4KICAgICAgICAgICAgPGltZyBzcmM9e2ltZygncGhvdG8tMTYwNjI5MzkyNjA3NS02OWEwMGRiZmRlODEnLCA3MDApfSBhbHQ9IlNvdXRoIEluZGlhbiB0ZW1wbGUgYXJjaGl0ZWN0dXJlIiAvPgogICAgICAgICAgICA8c3Bhbj4wMiDigJQgU09VVEg8L3NwYW4+PHN0cm9uZz5UYW1pbCBOYWR1PC9zdHJvbmc+CiAgICAgICAgICA8L2E+CiAgICAgICAgICA8YSBocmVmPSIjbGlicmFyeSIgY2xhc3NOYW1lPSJyZWdpb24tY2FyZCByZWdpb24tdGhyZWUiIG9uQ2xpY2s9eygpID0+IHsgc2V0QWN0aXZlUmVnaW9uKCdHdWphcmF0Jyk7IHNldEFjdGl2ZUNhdGVnb3J5KCcnKTsgc2V0VmlzaWJsZShQQUdFX1NJWkUpOyB9fT4KICAgICAgICAgICAgPGltZyBzcmM9Imh0dHBzOi8vY29tbW9ucy53aWtpbWVkaWEub3JnL3dpa2kvU3BlY2lhbDpGaWxlUGF0aC9TdW4lMjBUZW1wbGUsJTIwTW9kaGVyYSUyMC0lMjBTYWJoYSUyME1hbmRhcCUyMDAxLmpwZz93aWR0aD03MDAiIGFsdD0iR3VqYXJhdCB0ZW1wbGUgYXJjaGl0ZWN0dXJlIiAvPgogICAgICAgICAgICA8c3Bhbj4wMyDigJQgV0VTVDwvc3Bhbj48c3Ryb25nPkd1amFyYXQ8L3N0cm9uZz4KICAgICAgICAgIDwvYT4KICAgICAgICA8L2Rpdj4KICAgICAgPC9zZWN0aW9uPgoKICAgICAgPHNlY3Rpb24gY2xhc3NOYW1lPSJjb250ZW50LXNlY3Rpb24gbGF0ZXN0LXNlY3Rpb24iIGlkPSJsaWJyYXJ5Ij4KICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ic2VjdGlvbi1oZWFkaW5nIGxhdGVzdC1oZWFkaW5nIj4KICAgICAgICAgIDxkaXY+CiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJleWVicm93Ij5FVkVSR1JFRU4gQ1VMVFVSRSBHVUlERVMgPHNwYW4gY2xhc3NOYW1lPSJoZWFkaW5nLXJ1bGUiIC8+PC9kaXY+CiAgICAgICAgICAgIDxoMj5UaGUgZnVsbCBsaWJyYXJ5PC9oMj4KICAgICAgICAgICAgPHAgY2xhc3NOYW1lPSJzZWN0aW9uLXN1YnRpdGxlIj57bGlicmFyeS5sZW5ndGh9IGd1aWRlcyBhY3Jvc3MgbXVzaWMsIGNyYWZ0LCBmb29kLCBsYW5ndWFnZSwgYXJjaGl0ZWN0dXJlIGFuZCBtb3JlLjwvcD4KICAgICAgICAgIDwvZGl2PgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9InNlYXJjaC1ib3giPgogICAgICAgICAgICA8U2VhcmNoIHNpemU9ezE3fSAvPgogICAgICAgICAgICA8aW5wdXQKICAgICAgICAgICAgICBpZD0ic2VhcmNoIgogICAgICAgICAgICAgIHZhbHVlPXtxdWVyeX0KICAgICAgICAgICAgICBvbkNoYW5nZT17KGUpID0+IHsgc2V0UXVlcnkoZS50YXJnZXQudmFsdWUpOyBzZXRWaXNpYmxlKFBBR0VfU0laRSk7IH19CiAgICAgICAgICAgICAgcGxhY2Vob2xkZXI9IlNlYXJjaCBndWlkZXMsIHBsYWNlcywgYXJ0IGZvcm1z4oCmIgogICAgICAgICAgICAgIC8+CiAgICAgICAgICA8L2Rpdj4KICAgICAgICA8L2Rpdj4KCiAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZpbHRlci1zZWN0aW9uIj4KICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJmaWx0ZXItZ3JvdXAiPgogICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9ImZpbHRlci1sYWJlbCI+Q2F0ZWdvcnk8L3NwYW4+CiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJmaWx0ZXItcm93Ij4KICAgICAgICAgICAgICB7dmlzaWJsZUNhdHMubWFwKChjYXQpID0+ICgKICAgICAgICAgICAgICAgIDxidXR0b24KICAgICAgICAgICAgICAgICAga2V5PXtjYXR9CiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17YWN0aXZlQ2F0ZWdvcnkgPT09IGNhdCA/ICdmaWx0ZXItY2hpcCBhY3RpdmUnIDogJ2ZpbHRlci1jaGlwJ30KICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4geyBzZXRBY3RpdmVDYXRlZ29yeShhY3RpdmVDYXRlZ29yeSA9PT0gY2F0ID8gJycgOiBjYXQpOyBzZXRWaXNpYmxlKFBBR0VfU0laRSk7IH19CiAgICAgICAgICAgICAgICA+CiAgICAgICAgICAgICAgICAgIHtjYXR9CiAgICAgICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICAgICApKX0KICAgICAgICAgICAgICB7Y2F0ZWdvcmllcy5sZW5ndGggPiA2ICYmICgKICAgICAgICAgICAgICAgIDxidXR0b24gY2xhc3NOYW1lPSJmaWx0ZXItbW9yZSIgb25DbGljaz17KCkgPT4gc2V0U2hvd0NhdE1vcmUoIXNob3dDYXRNb3JlKX0+CiAgICAgICAgICAgICAgICAgIHtzaG93Q2F0TW9yZSA/ICdMZXNzJyA6IGArJHtjYXRlZ29yaWVzLmxlbmd0aCAtIDZ9IG1vcmVgfSA8Q2hldnJvbkRvd24gc2l6ZT17MTN9IC8+CiAgICAgICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICAgICApfQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgIDwvZGl2PgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZpbHRlci1ncm91cCI+CiAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0iZmlsdGVyLWxhYmVsIj5SZWdpb248L3NwYW4+CiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJmaWx0ZXItcm93Ij4KICAgICAgICAgICAgICB7dmlzaWJsZVJlZ3MubWFwKChyZWcpID0+ICgKICAgICAgICAgICAgICAgIDxidXR0b24KICAgICAgICAgICAgICAgICAga2V5PXtyZWd9CiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT17YWN0aXZlUmVnaW9uID09PSByZWcgPyAnZmlsdGVyLWNoaXAgYWN0aXZlJyA6ICdmaWx0ZXItY2hpcCd9CiAgICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHsgc2V0QWN0aXZlUmVnaW9uKGFjdGl2ZVJlZ2lvbiA9PT0gcmVnID8gJycgOiByZWcpOyBzZXRWaXNpYmxlKFBBR0VfU0laRSk7IH19CiAgICAgICAgICAgICAgICA+CiAgICAgICAgICAgICAgICAgIHtyZWd9CiAgICAgICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICAgICApKX0KICAgICAgICAgICAgICB7cmVnaW9ucy5sZW5ndGggPiA2ICYmICgKICAgICAgICAgICAgICAgIDxidXR0b24gY2xhc3NOYW1lPSJmaWx0ZXItbW9yZSIgb25DbGljaz17KCkgPT4gc2V0U2hvd1JlZ01vcmUoIXNob3dSZWdNb3JlKX0+CiAgICAgICAgICAgICAgICAgIHtzaG93UmVnTW9yZSA/ICdMZXNzJyA6IGArJHtyZWdpb25zLmxlbmd0aCAtIDZ9IG1vcmVgfSA8Q2hldnJvbkRvd24gc2l6ZT17MTN9IC8+CiAgICAgICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICAgICApfQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgoKICAgICAgICA8ZGl2IGNsYXNzTmFtZT0icmVzdWx0cy1iYXIiPgogICAgICAgICAgPHNwYW4+e2ZpbHRlcmVkLmxlbmd0aH0ge2ZpbHRlcmVkLmxlbmd0aCA9PT0gMSA/ICdndWlkZScgOiAnZ3VpZGVzJ317cXVlcnkgfHwgYWN0aXZlQ2F0ZWdvcnkgfHwgYWN0aXZlUmVnaW9uID8gJyBmb3VuZCcgOiAnIGluIHRoZSBsaWJyYXJ5J308L3NwYW4+CiAgICAgICAgICB7KHF1ZXJ5IHx8IGFjdGl2ZUNhdGVnb3J5IHx8IGFjdGl2ZVJlZ2lvbikgJiYgKAogICAgICAgICAgICA8YnV0dG9uIGNsYXNzTmFtZT0iY2xlYXItZmlsdGVycyIgb25DbGljaz17Y2xlYXJGaWx0ZXJzfT5DbGVhciBmaWx0ZXJzIDxYIHNpemU9ezEzfSAvPjwvYnV0dG9uPgogICAgICAgICAgKX0KICAgICAgICA8L2Rpdj4KCiAgICAgICAge3Nob3duLmxlbmd0aCA+IDAgPyAoCiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ic3RvcnktZ3JpZCI+CiAgICAgICAgICAgIHtzaG93bi5tYXAoKHN0b3J5KSA9PiAoCiAgICAgICAgICAgICAgPGFydGljbGUgY2xhc3NOYW1lPSJzdG9yeS1jYXJkIiBrZXk9e3N0b3J5LmlkfT4KICAgICAgICAgICAgICAgIDxhIGhyZWY9e2Avc3Rvcmllcy8ke3N0b3J5LnNsdWd9YH0gY2xhc3NOYW1lPSJzdG9yeS1jYXJkLWltYWdlIj4KICAgICAgICAgICAgICAgICAge2d1aWRlSW1hZ2Uoc3Rvcnkuc2x1ZykgJiYgKAogICAgICAgICAgICAgICAgICAgIDxpbWcgc3JjPXtndWlkZUltYWdlKHN0b3J5LnNsdWcpfSBhbHQ9e3N0b3J5LnRpdGxlfSBsb2FkaW5nPSJsYXp5IiByZWZlcnJlclBvbGljeT0ibm8tcmVmZXJyZXIiIC8+CiAgICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgICAgICAgIDxidXR0b24KICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9ImZsb2F0aW5nLXNhdmUiCiAgICAgICAgICAgICAgICAgICAgb25DbGljaz17KGUpID0+IHsgZS5wcmV2ZW50RGVmYXVsdCgpOyB0b2dnbGVTYXZlKHN0b3J5LmlkKTsgfX0KICAgICAgICAgICAgICAgICAgICBhcmlhLWxhYmVsPSJTYXZlIGd1aWRlIgogICAgICAgICAgICAgICAgICA+CiAgICAgICAgICAgICAgICAgICAge3NhdmVkLmluY2x1ZGVzKHN0b3J5LmlkKSA/IDxDaGVjayBzaXplPXsxN30gLz4gOiA8Qm9va21hcmsgc2l6ZT17MTd9IC8+fQogICAgICAgICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICAgICAgIDwvYT4KICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJzdG9yeS1tZXRhIj4KICAgICAgICAgICAgICAgICAgPHNwYW4+e3N0b3J5LmNhdGVnb3J5fTwvc3Bhbj48c3Bhbj7Ctzwvc3Bhbj48c3Bhbj57c3RvcnkucmVnaW9ufTwvc3Bhbj4KICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgPGEgaHJlZj17YC9zdG9yaWVzLyR7c3Rvcnkuc2x1Z31gfT4KICAgICAgICAgICAgICAgICAgPGgzPntzdG9yeS50aXRsZX08L2gzPgogICAgICAgICAgICAgICAgPC9hPgogICAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPSJjYXJkLWV4Y2VycHQiPntzdG9yeS5leGNlcnB0fTwvcD4KICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJzdG9yeS1mb290ZXIiPgogICAgICAgICAgICAgICAgICA8c3Bhbj57c3RvcnkucmVhZFRpbWV9PC9zcGFuPgogICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9InJlYWQtbWFyayI+4pyTPC9zcGFuPgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgPC9hcnRpY2xlPgogICAgICAgICAgICApKX0KICAgICAgICAgIDwvZGl2PgogICAgICAgICkgOiAoCiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZW1wdHktc3RhdGUiPgogICAgICAgICAgICBObyBndWlkZXMgZm91bmQgZm9yICJ7cXVlcnkgfHwgYWN0aXZlQ2F0ZWdvcnkgfHwgYWN0aXZlUmVnaW9ufSIueycgJ30KICAgICAgICAgICAgPGJ1dHRvbiBvbkNsaWNrPXtjbGVhckZpbHRlcnN9PkNsZWFyIGZpbHRlcnM8L2J1dHRvbj4KICAgICAgICAgIDwvZGl2PgogICAgICAgICl9CgogICAgICAgIHtoYXNNb3JlICYmICgKICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJtb3JlLXN0b3JpZXMiPgogICAgICAgICAgICA8YnV0dG9uIGNsYXNzTmFtZT0ib3V0bGluZS1idXR0b24iIG9uQ2xpY2s9eygpID0+IHNldFZpc2libGUoKHYpID0+IHYgKyBQQUdFX1NJWkUpfT4KICAgICAgICAgICAgICBMb2FkIG1vcmUgZ3VpZGVzICh7ZmlsdGVyZWQubGVuZ3RoIC0gdmlzaWJsZX0gcmVtYWluaW5nKQogICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgIDwvZGl2PgogICAgICAgICl9CiAgICAgICAgeyFoYXNNb3JlICYmIHNoYXVkLmxlbmd0aCA+IDAgJiYgKAogICAgICAgICAgPGRpdiBjbGFzc05hbWU9Im1vcmUtc3RvcmllcyI+CiAgICAgICAgICAgIDxwPllvdSBoYXZlIHJlYWNoZWQgdGhlIGVuZCBvZiB0aGUgbGlicmFyeS48L3A+CiAgICAgICAgICA8L2Rpdj4KICAgICAgICApfQogICAgICA8L3NlY3Rpb24+CgogICAgICA8c2VjdGlvbiBjbGFzc05hbWU9ImhvbWUtYWQiPjxBZFNsb3QgLz48L3NlY3Rpb24+CgogICAgICA8c2VjdGlvbiBjbGFzc05hbWU9Im1hZ2F6aW5lLWJhbmQiIGlkPSJtYWdhemluZSI+CiAgICAgICAgPGRpdiBjbGFzc05hbWU9Im1hZ2F6aW5lLWFydCI+CiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ibWFnYXppbmUtY292ZXIiPgogICAgICAgICAgICA8c3Bhbj5FWFBSRVNTSU9OUzxiciAvPk9GIElORElBPC9zcGFuPgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ibWFnYXppbmUtY292ZXItYXJ0Ij7inKc8L2Rpdj4KICAgICAgICAgICAgPHNtYWxsPkEgRklFTEQgR1VJREU8YnIgLz5UTyBUSEUgRVZFUllEQVk8L3NtYWxsPgogICAgICAgICAgPC9kaXY+CiAgICAgICAgPC9kaXY+CiAgICAgICAgPGRpdiBjbGFzc05hbWU9Im1hZ2F6aW5lLWNvcHkiPgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImV5ZWJyb3ciPllPVVIgUEVSU09OQUwgQ09MTEVDVElPTjwvZGl2PgogICAgICAgICAgPGgyPktlZXAgd2hhdDxiciAvPm1vdmVzIDxlbT55b3UuPC9lbT48L2gyPgogICAgICAgICAgPHA+U2F2ZSBndWlkZXMgeW91IHdhbnQgdG8gcmV0dXJuIHRvLiBZb3VyIG93biBjb3JuZXIgb2YgSW5kaWEuPC9wPgogICAgICAgICAge3NpZ25lZEluID8gKAogICAgICAgICAgICA8YSBjbGFzc05hbWU9ImRhcmstYnV0dG9uIiBocmVmPSIvYWNjb3VudC9zYXZlZC1zdG9yaWVzIj4KICAgICAgICAgICAgICBPcGVuIG15IGNvbGxlY3Rpb24gPEFycm93UmlnaHQgc2l6ZT17MTZ9IC8+CiAgICAgICAgICAgIDwvYT4KICAgICAgICAgICkgOiAoCiAgICAgICAgICAgIDxidXR0b24KICAgICAgICAgICAgICBjbGFzc05hbWU9ImRhcmstYnV0dG9uIgogICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IGZsYXNoKHNhdmVkLmxlbmd0aCA/IGAke3NhdmVkLmxlbmd0aH0gJHtzYXZlZC5sZW5ndGggPT09IDEgPyAnZ3VpZGUnIDogJ2d1aWRlcyd9IGluIHlvdXIgY29sbGVjdGlvbmAgOiAnU2F2ZSBhIGd1aWRlIHRvIHN0YXJ0IHlvdXIgY29sbGVjdGlvbicpfQogICAgICAgICAgICA+CiAgICAgICAgICAgICAgT3BlbiBteSBjb2xsZWN0aW9uIDxBcnJvd1JpZ2h0IHNpemU9ezE2fSAvPgogICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICl9CiAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9Im1hZ2F6aW5lLXNhdmVkIj57c2F2ZWQubGVuZ3RofSB7c2F2ZWQubGVuZ3RoID09PSAxID8gJ2d1aWRlJyA6ICdndWlkZXMnfSBzYXZlZCBzbyBmYXI8L3NwYW4+CgogICAgICAgICAge3NhdmVkRW50cmllcy5sZW5ndGggPiAwICYmICgKICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImNvbGxlY3Rpb24tcHJldmlldyI+CiAgICAgICAgICAgICAge3NhdmVkRW50cmllcy5zbGljZSgwLCA0KS5tYXAoKGUpID0+ICgKICAgICAgICAgICAgICAgIDxhIGtleT17ZS5zbHVnfSBocmVmPXtgL3N0b3JpZXMvJHtlLnNsdWd9YH0gY2xhc3NOYW1lPSJjb2xsZWN0aW9uLXByZXZpZXctaXRlbSI+CiAgICAgICAgICAgICAgICAgIHtndWlkZUltYWdlKGUuc2x1ZykgPyAoCiAgICAgICAgICAgICAgICAgICAgPGltZyBzcmM9e2d1aWRlSW1hZ2UoZS5zbHVnKX0gYWx0PXtlLnRpdGxlfSAvPgogICAgICAgICAgICAgICAgICApIDogKAogICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0iY29sbGVjdGlvbi1wcmV2aWV3LWZhbGxiYWNrIj7inKc8L3NwYW4+CiAgICAgICAgICAgICAgICAgICl9CiAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0iY29sbGVjdGlvbi1wcmV2aWV3LXRpdGxlIj57ZS50aXRsZX08L3NwYW4+CiAgICAgICAgICAgICAgICA8L2E+CiAgICAgICAgICAgICAgKSl9CiAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgKX0KCiAgICAgICAgICB7dG9wVGhlbWVzLmxlbmd0aCA+IDAgJiYgKAogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iY29sbGVjdGlvbi10aGVtZXMiPgogICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0iY29sbGVjdGlvbi10aGVtZXMtbGFiZWwiPllvdXIgdGhlbWVzPC9zcGFuPgogICAgICAgICAgICAgIHt0b3BUaGVtZXMubWFwKCh0KSA9PiAoCiAgICAgICAgICAgICAgICA8c3BhbiBrZXk9e3R9IGNsYXNzTmFtZT0iY29sbGVjdGlvbi10aGVtZXMtY2hpcCI+e3R9PC9zcGFuPgogICAgICAgICAgICAgICkpfQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICl9CiAgICAgICAgPC9kaXY+CiAgICAgIDwvc2VjdGlvbj4KCiAgICAgIDxzZWN0aW9uIGNsYXNzTmFtZT0iaG9tZS1hZCI+PEFkU2xvdCAvPjwvc2VjdGlvbj4KCiAgICAgIDxOZXdzbGV0dGVyQmFuZCAvPgoKICAgICAgPGZvb3RlciBjbGFzc05hbWU9InNpdGUtZm9vdGVyIj4KICAgICAgICA8ZGl2PgogICAgICAgICAgPExvZ29NYXJrIC8+CiAgICAgICAgICA8cD5leHByZXNzaW9ucyBvZiBpbmRpYSDCtyBhIGxpdmluZyBhcmNoaXZlPC9wPgogICAgICAgIDwvZGl2PgogICAgICAgIDxuYXY+CiAgICAgICAgICA8YSBocmVmPSIvc3VwcG9ydCI+U3VwcG9ydDwvYT4KICAgICAgICAgIDxhIGhyZWY9Ii9hYm91dCI+QWJvdXQ8L2E+CiAgICAgICAgICA8YSBocmVmPSIvcHJpdmFjeSI+UHJpdmFjeTwvYT4KICAgICAgICAgIDxhIGhyZWY9Ii90ZXJtcyI+VGVybXM8L2E+CiAgICAgICAgPC9uYXY+CiAgICAgIDwvZm9vdGVyPgogICAgPC9tYWluPgogICk7Cn0=
+'use client';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowDown, ArrowRight, Bookmark, Check, ChevronDown, Menu, Search, X } from 'lucide-react';
+import { library, libraryBySlug, categories, regions } from '@/lib/library';
+import { guideImage } from '@/lib/guide-images';
+import AdSlot from '@/components/AdSlot';
+import NewsletterBand from '@/components/NewsletterBand';
+import LogoMark from '@/components/LogoMark';
+
+const PAGE_SIZE = 24;
+
+const img = (id: string, w = 1200) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
+
+// Hero images for the static sections
+const heroImages = [
+  'photo-1508700115892-45ecd05aad7c',
+  'photo-1590736969955-71cc94901144',
+  'photo-1516280440614-37939bbacd81',
+  'photo-1606293926075-69a00dbfde81',
+];
+
+export default function Home({
+  profileMenu,
+  signedIn = false,
+  initialSaved = [],
+  forYou = null,
+}: {
+  profileMenu?: ReactNode;
+  signedIn?: boolean;
+  initialSaved?: string[];
+  forYou?: ReactNode;
+}) {
+  const [query, setQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('');
+  const [activeRegion, setActiveRegion] = useState('');
+  const [saved, setSaved] = useState<string[]>(() => {
+    if (signedIn) return initialSaved;
+    try { return JSON.parse(localStorage.getItem('ei-saved') || '[]'); } catch { return []; }
+  });
+  const [menu, setMenu] = useState(false);
+  const [toast, setToast] = useState('');
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [showCatMore, setShowCatMore] = useState(false);
+  const [showRegMore, setShowRegMore] = useState(false);
+
+  const savedEntries = useMemo(
+    () => saved.map((s) => libraryBySlug[s]).filter(Boolean),
+    [saved]
+  );
+  const topThemes = useMemo(
+    () => [...new Set(savedEntries.map((e) => e.category))].slice(0, 4),
+    [savedEntries]
+  );
+
+  const flash = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(''), 2200);
+  };
+
+  const toggleSave = (id: string) => {
+    const isSaved = saved.includes(id);
+    if (signedIn) {
+      setSaved((old) => (isSaved ? old.filter((x) => x !== id) : [...old, id]));
+      fetch('/api/account/saved-stories', {
+        method: isSaved ? 'DELETE' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: id }),
+      }).catch(() => undefined);
+      flash(isSaved ? 'Removed from your saved stories' : 'Saved to My Saved Stories');
+      return;
+    }
+    setSaved((old) => {
+      const next = old.includes(id) ? old.filter((x) => x !== id) : [...old, id];
+      localStorage.setItem('ei-saved', JSON.stringify(next));
+      return next;
+    });
+    flash(isSaved ? 'Removed from your collection' : 'Saved to your collection');
+  };
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase();
+    return library.filter((s) => {
+      const matchesQuery = !q || `${s.title} ${s.category} ${s.region} ${s.excerpt}`.toLowerCase().includes(q);
+      const matchesCat = !activeCategory || s.category === activeCategory;
+      const matchesReg = !activeRegion || s.region === activeRegion;
+      return matchesQuery && matchesCat && matchesReg;
+    });
+  }, [query, activeCategory, activeRegion]);
+
+  const shown = filtered.slice(0, visible);
+  const hasMore = visible < filtered.length;
+
+  const clearFilters = () => {
+    setQuery('');
+    setActiveCategory('');
+    setActiveRegion('');
+    setVisible(PAGE_SIZE);
+  };
+
+  const visibleCats = showCatMore ? categories : categories.slice(0, 6);
+  const visibleRegs = showRegMore ? regions : regions.slice(0, 6);
+
+  return (
+    <main>
+      <header className="topbar">
+        <a className="brand" href="#top">
+          <LogoMark />
+          <span>expressions<span className="brand-of"> of </span>india</span>
+        </a>
+        <nav className={menu ? 'nav-links open' : 'nav-links'}>
+          <a className="nav-active" href="#top">Home</a>
+          <a href="#library">Library</a>
+          <a href="#regions">Regions</a>
+          <a href="/support">Support</a>
+          <a href="/events">Events</a>
+          <a href="/my-expressions">My Expressions</a>
+          <a href="#magazine">My collection <span className="saved-count">{saved.length || ''}</span></a>
+        </nav>
+        <div className="header-actions">
+          <button className="icon-button search-open" aria-label="Focus search" onClick={() => document.getElementById('search')?.focus()}>
+            <Search size={19} />
+          </button>
+          <button className="menu-button" aria-label="Toggle navigation" onClick={() => setMenu(!menu)}>
+            {menu ? <X size={21} /> : <Menu size={21} />}
+          </button>
+          {profileMenu}
+        </div>
+      </header>
+
+      <section className="hero" id="top">
+        <div className="hero-image" />
+        <div className="hero-shade" />
+        <div className="hero-content">
+          <div className="eyebrow light"><span className="eyebrow-dot" /> A WINDOW INTO INDIA</div>
+          <h1>Culture is not<br />a thing of the past.<br /><em>It is how we live.</em></h1>
+          <p>Evergreen guides to the art, craft and traditions<br className="desktop-only" /> shaping India — past, present and becoming.</p>
+          <a className="hero-cta" href="#library">Explore the library <ArrowDown size={16} /></a>
+        </div>
+        <div className="hero-vertical">A LIVING ARCHIVE OF INDIAN CULTURE</div>
+      </section>
+
+      <section className="intro-strip">
+        <p><span className="intro-star">✦</span> A more thoughtful way to discover India.</p>
+        <p>Curated with care <span className="intro-divider">·</span> Rooted in place <span className="intro-divider">·</span> Always evolving</p>
+      </section>
+
+      {forYou}
+
+      <section className="content-section" id="highlights">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow">THE EDITOR'S SELECTION <span className="heading-rule" /></div>
+            <h2>Featured guides</h2>
+            <p className="section-subtitle">A few threads worth following.</p>
+          </div>
+          <a className="text-link" href="#library">View all guides <ArrowRight size={15} /></a>
+        </div>
+        <div className="feature-grid">
+          <article className="feature-main">
+            <a href="/stories/dance" className="feature-photo">
+              <img src={guideImage('dance')} alt="Classical Indian dancer performing on stage" />
+            </a>
+            <div className="story-meta"><span>PERFORMING ARTS</span><span>·</span><span>TAMIL NADU</span></div>
+            <a href="/stories/dance" className="story-title-link">
+              <h3>The stories a dancer tells with her hands</h3>
+            </a>
+            <p className="story-excerpt">In Bharatanatyam, a single gesture can hold an entire world. Meet the artists keeping that language alive.</p>
+            <div className="story-footer">
+              <span>8 min read</span>
+              <button className="save-button" onClick={() => toggleSave('dance')} aria-label="Save story">
+                {saved.includes('dance') ? <Check size={17} /> : <Bookmark size={17} />}
+              </button>
+            </div>
+          </article>
+          <div className="feature-side">
+            <article className="side-story">
+              <a className="side-photo" href="/stories/weave">
+                <img src={guideImage('weave')} alt="Colorful handwoven Indian textile" />
+              </a>
+              <div className="story-meta"><span>HANDLOOM & TEXTILES</span><span>·</span><span>ASSAM</span></div>
+              <a href="/stories/weave"><h3>A living river of silk in the hills of Assam</h3></a>
+              <div className="story-footer">
+                <span>6 min read</span>
+                <button className="save-button" onClick={() => toggleSave('weave')} aria-label="Save story">
+                  {saved.includes('weave') ? <Check size={17} /> : <Bookmark size={17} />}
+                </button>
+              </div>
+            </article>
+            <article className="quote-card">
+              <span className="quote-mark">"</span>
+              <blockquote>Tradition is not the worship of ashes, but the preservation of fire.</blockquote>
+              <div className="quote-byline"><span className="quote-line" /> A thought to carry with you</div>
+              <span className="quote-flower">✦</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="discover-band" id="discover">
+        <div className="discover-left">
+          <div className="eyebrow light">A COUNTRY, MANY WORLDS</div>
+          <h2>Where would you<br />like to <em>wander?</em></h2>
+          <p>Follow a thread. Find a world.</p>
+          <a href="#library" className="light-link">Explore by region <ArrowRight size={15} /></a>
+        </div>
+        <div className="region-cards" id="regions">
+          <a href="#library" className="region-card region-one" onClick={() => { setActiveRegion('Assam'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
+            <img src={img('photo-1518005020951-eccb494ad742', 700)} alt="North-East India landscape" />
+            <span>01 — NORTH EAST</span><strong>Assam</strong>
+          </a>
+          <a href="#library" className="region-card region-two" onClick={() => { setActiveRegion('Tamil Nadu'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
+            <img src={img('photo-1606293926075-69a00dbfde81', 700)} alt="South Indian temple architecture" />
+            <span>02 — SOUTH</span><strong>Tamil Nadu</strong>
+          </a>
+          <a href="#library" className="region-card region-three" onClick={() => { setActiveRegion('Gujarat'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sun%20Temple,%20Modhera%20-%20Sabha%20Mandap%2001.jpg?width=700" alt="Gujarat temple architecture" />
+            <span>03 — WEST</span><strong>Gujarat</strong>
+          </a>
+        </div>
+      </section>
+
+      <section className="content-section latest-section" id="library">
+        <div className="section-heading latest-heading">
+          <div>
+            <div className="eyebrow">EVERGREEN CULTURE GUIDES <span className="heading-rule" /></div>
+            <h2>The full library</h2>
+            <p className="section-subtitle">{library.length} guides across music, craft, food, language, architecture and more.</p>
+          </div>
+          <div className="search-box">
+            <Search size={17} />
+            <input
+              id="search"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setVisible(PAGE_SIZE); }}
+              placeholder="Search guides, places, art forms…"
+              />
+          </div>
+        </div>
+
+        <div className="filter-section">
+          <div className="filter-group">
+            <span className="filter-label">Category</span>
+            <div className="filter-row">
+              {visibleCats.map((cat) => (
+                <button
+                  key={cat}
+                  className={activeCategory === cat ? 'filter-chip active' : 'filter-chip'}
+                  onClick={() => { setActiveCategory(activeCategory === cat ? '' : cat); setVisible(PAGE_SIZE); }}
+                >
+                  {cat}
+                </button>
+              ))}
+              {categories.length > 6 && (
+                <button className="filter-more" onClick={() => setShowCatMore(!showCatMore)}>
+                  {showCatMore ? 'Less' : `+${categories.length - 6} more`} <ChevronDown size={13} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">Region</span>
+            <div className="filter-row">
+              {visibleRegs.map((reg) => (
+                <button
+                  key={reg}
+                  className={activeRegion === reg ? 'filter-chip active' : 'filter-chip'}
+                  onClick={() => { setActiveRegion(activeRegion === reg ? '' : reg); setVisible(PAGE_SIZE); }}
+                >
+                  {reg}
+                </button>
+              ))}
+              {regions.length > 6 && (
+                <button className="filter-more" onClick={() => setShowRegMore(!showRegMore)}>
+                  {showRegMore ? 'Less' : `+${regions.length - 6} more`} <ChevronDown size={13} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="results-bar">
+          <span>{filtered.length} {filtered.length === 1 ? 'guide' : 'guides'}{query || activeCategory || activeRegion ? ' found' : ' in the library'}</span>
+          {(query || activeCategory || activeRegion) && (
+            <button className="clear-filters" onClick={clearFilters}>Clear filters <X size={13} /></button>
+          )}
+        </div>
+
+        {shown.length > 0 ? (
+          <div className="story-grid">
+            {shown.map((story) => (
+              <article className="story-card" key={story.id}>
+                <a href={`/stories/${story.slug}`} className="story-card-image">
+                  {guideImage(story.slug) && (
+                    <img src={guideImage(story.slug)} alt={story.title} loading="lazy" referrerPolicy="no-referrer" />
+                  )}
+                  <button
+                    className="floating-save"
+                    onClick={(e) => { e.preventDefault(); toggleSave(story.id); }}
+                    aria-label="Save guide"
+                  >
+                    {saved.includes(story.id) ? <Check size={17} /> : <Bookmark size={17} />}
+                  </button>
+                </a>
+                <div className="story-meta">
+                  <span>{story.category}</span><span>·</span><span>{story.region}</span>
+                </div>
+                <a href={`/stories/${story.slug}`}>
+                  <h3>{story.title}</h3>
+                </a>
+                <p className="card-excerpt">{story.excerpt}</p>
+                <div className="story-footer">
+                  <span>{story.readTime}</span>
+                  <span className="read-mark">✓</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            No guides found for "{query || activeCategory || activeRegion}".{' '}
+            <button onClick={clearFilters}>Clear filters</button>
+          </div>
+        )}
+
+        {hasMore && (
+          <div className="more-stories">
+            <button className="outline-button" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+              Load more guides ({filtered.length - visible} remaining)
+            </button>
+          </div>
+        )}
+        {!hasMore && shown.length > 0 && (
+          <div className="more-stories">
+            <p>You have reached the end of the library.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="home-ad"><AdSlot /></section>
+
+      <section className="magazine-band" id="magazine">
+        <div className="magazine-art">
+          <div className="magazine-cover">
+            <span>EXPRESSIONS<br />OF INDIA</span>
+            <div className="magazine-cover-art">✧</div>
+            <small>A FIELD GUIDE<br />TO THE EVERYDAY</small>
+          </div>
+        </div>
+        <div className="magazine-copy">
+          <div className="eyebrow">YOUR PERSONAL COLLECTION</div>
+          <h2>Keep what<br />moves <em>you.</em></h2>
+          <p>Save guides you want to return to. Your own corner of India.</p>
+          {signedIn ? (
+            <a className="dark-button" href="/account/saved-stories">
+              Open my collection <ArrowRight size={16} />
+            </a>
+          ) : (
+            <button
+              className="dark-button"
+              onClick={() => flash(saved.length ? `${saved.length} ${saved.length === 1 ? 'guide' : 'guides'} in your collection` : 'Save a guide to start your collection')}
+            >
+              Open my collection <ArrowRight size={16} />
+            </button>
+          )}
+          <span className="magazine-saved">{saved.length} {saved.length === 1 ? 'guide' : 'guides'} saved so far</span>
+
+          {savedEntries.length > 0 && (
+            <div className="collection-preview">
+              {savedEntries.slice(0, 4).map((e) => (
+                <a key={e.slug} href={`/stories/${e.slug}`} className="collection-preview-item">
+                  {guideImage(e.slug) ? (
+                    <img src={guideImage(e.slug)} alt={e.title} />
+                  ) : (
+                    <span className="collection-preview-fallback">✧</span>
+                  )}
+                  <span className="collection-preview-title">{e.title}</span>
+                </a>
+              ))}
+            </div>
+          )}
+
+          {topThemes.length > 0 && (
+            <div className="collection-themes">
+              <span className="collection-themes-label">Your themes</span>
+              {topThemes.map((t) => (
+                <span key={t} className="collection-themes-chip">{t}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="home-ad"><AdSlot /></section>
+
+      <NewsletterBand />
+
+      <footer className="site-footer">
+        <div>
+          <LogoMark />
+          <p>expressions of india · a living archive</p>
+        </div>
+        <nav>
+          <a href="/support">Support</a>
+          <a href="/about">About</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+        </nav>
+      </footer>
+    </main>
+  );
+}
