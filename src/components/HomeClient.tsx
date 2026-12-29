@@ -48,14 +48,10 @@ export default function Home({
     () => saved.map((s) => libraryBySlug[s]).filter(Boolean),
     [saved]
   );
-  const topThemes = useMemo(() => {
-    const counts = new Map<string, number>();
-    savedEntries.forEach((e) => counts.set(e.category, (counts.get(e.category) || 0) + 1));
-    return [...counts.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 4)
-      .map(([c]) => c);
-  }, [savedEntries]);
+  const topThemes = useMemo(
+    () => [...new Set(savedEntries.map((e) => e.category))].slice(0, 4),
+    [savedEntries]
+  );
 
   const flash = (msg: string) => {
     setToast(msg);
@@ -199,7 +195,7 @@ export default function Home({
             </article>
           </div>
         </div>
-        </section>
+      </section>
 
       <section className="discover-band" id="discover">
         <div className="discover-left">
@@ -210,13 +206,226 @@ export default function Home({
         </div>
         <div className="region-cards" id="regions">
           <a href="#library" className="region-card region-one" onClick={() => { setActiveRegion('Assam'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
-            <img src={img('photo-1518005020951-eccb494adad72', 700)} alt="North-East India landscape" />
+            <img src={img('photo-1518005020951-eccb494ad742', 700)} alt="North-East India landscape" />
             <span>01 â€” NORTH EAST</span><strong>Assam</strong>
           </a>
           <a href="#library" className="region-card region-two" onClick={() => { setActiveRegion('Tamil Nadu'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
-            <img src={img('photo-1606293926075-69a00dbfde81', 700);} alt="South Indian temple architecture" />
+            <img src={img('photo-1606293926075-69a00dbfde81', 700)} alt="South Indian temple architecture" />
             <span>02 â€” SOUTH</span><strong>Tamil Nadu</strong>
           </a>
           <a href="#library" className="region-card region-three" onClick={() => { setActiveRegion('Gujarat'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
-            <img src={img('photo-1609766418204-94cef1c67ed', 700);} alt="Carved stone architecture in India" />
-            <span>03 â€” WETSğ½ÍÁ…¸øñÍÑÉ½¹œùÕ©…É…Ğğ½ÍÑÉ½¹œø(€€€€€€€€€€ğ½„ø(€€€€€€€€ğ½‘¥Øø(€€€€€€ğ½Í•Ñ¥½¸ø((€€€€€€ñÍ•Ñ¥½¸±…ÍÍ9…µ”ô‰½¹Ñ•¹ĞµÍ•Ñ¥½¸±…Ñ•ÍĞµÍ•Ñ¥½¸ˆ¥ô‰±¥‰É…Éäˆø(€€€€€€€€ñ‘¥Ø±…ÍÍ9…µ”ô‰Í•Ñ¥½¸µ¡•…‘¥¹œ±…Ñ•ÍĞµ¡•…‘¥¹œˆø(€€€€€€€€€€ñ‘¥Øø(€€€€€€€€€€€€ñ‘¥Ø±…ÍÍ9…µ”ô‰•å•‰É½ÜˆùYII8U1QUIU%L€ñÍÁ…¸±…ÍÍ9…µ”ô‰¡•…‘¥¹œµÉÕ±”ˆ€¼øğ½‘¥Øø(€€€€€€€€€€€€ñ ÈùQ¡”™Õ±°±¥‰É…Éäğ½ Èø(€€€€€€€€€€€€ñÀ±…ÍÍ9…µ”ô‰Í•Ñ¥½¸µÍÕ‰Ñ¥Ñ±”ˆùí±¥‰É…Éä¹±•¹Ñ¡ôÕ¥‘•Ì…É½ÍÌµÕÍ¥Œ°É…™Ğ°™½½°±…¹Õ…”°…É¡¥Ñ•ÑÕÉ”…¹µ½É”¸ğ½Àø(€€€€€€€€€€ğ½‘¥Øø(€€€€€€€€€€ñ‘¥Ø±…ÍÍ9…µ”ô‰Í•…É µ‰½àˆø(€€€€€€€€€€€€ñM•…É Í¥é”õìÄİô€¼ø(€€€€€€€€€€€€ñ¥¹ÁÕĞ(€€€€€€€€€€€€€¥ô‰Í•…É ˆ(€€€€€€€€€€€€€Ù…±Õ”õíÅÕ•Éåô(€€€€€€€€€€€€€½¹¡…¹”õì¡”¤€ôøìÍ•ÑEÕ•Éä¡”¹Ñ…É•Ğ¹Ù…±Õ”¤ìÍ•ÑY¥Í¥‰±”¡A}M%i¤ìõô(€€€€€€€€€€€€€Á±…•¡½±‘•Èô‰M•…É Õ¥‘•Ì°Á±…•Ì°…ÉĞ™½ÉµÏŠ˜
+            <img src={img('photo-1609766418204-94cef1c6c7ed', 700)} alt="Gujarat temple architecture" />
+            <span>03 â€” WEST</span><strong>Gujarat</strong>
+          </a>
+        </div>
+      </section>
+
+      <section className="content-section latest-section" id="library">
+        <div className="section-heading latest-heading">
+          <div>
+            <div className="eyebrow">EVERGREEN CULTURE GUIDES <span className="heading-rule" /></div>
+            <h2>The full library</h2>
+            <p className="section-subtitle">{library.length} guides across music, craft, food, language, architecture and more.</p>
+          </div>
+          <div className="search-box">
+            <Search size={17} />
+            <input
+              id="search"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setVisible(PAGE_SIZE); }}
+              placeholder="Search guides, places, art formsâ€¦"
+            />
+          </div>
+        </div>
+
+        <div className="filter-section">
+          <div className="filter-group">
+            <span className="filter-label">Category</span>
+            <div className="filter-row">
+              {visibleCats.map((cat) => (
+                <button
+                  key={cat}
+                  className={activeCategory === cat ? 'filter-chip active' : 'filter-chip'}
+                  onClick={() => { setActiveCategory(activeCategory === cat ? '' : cat); setVisible(PAGE_SIZE); }}
+                >
+                  {cat}
+                </button>
+              ))}
+              {categories.length > 6 && (
+                <button className="filter-more" onClick={() => setShowCatMore(!showCatMore)}>
+                  {showCatMore ? 'Less' : `+${categories.length - 6} more`} <ChevronDown size={13} />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">Region</span>
+            <div className="filter-row">
+              {visibleRegs.map((reg) => (
+                <button
+                  key={reg}
+                  className={activeRegion === reg ? 'filter-chip active' : 'filter-chip'}
+                  onClick={() => { setActiveRegion(activeRegion === reg ? '' : reg); setVisible(PAGE_SIZE); }}
+                >
+                  {reg}
+                </button>
+              ))}
+              {regions.length > 6 && (
+                <button className="filter-more" onClick={() => setShowRegMore(!showRegMore)}>
+                  {showRegMore ? 'Less' : `+${regions.length - 6} more`} <ChevronDown size={13} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="results-bar">
+          <span>{filtered.length} {filtered.length === 1 ? 'guide' : 'guides'}{query || activeCategory || activeRegion ? ' found' : ' in the library'}</span>
+          {(query || activeCategory || activeRegion) && (
+            <button className="clear-filters" onClick={clearFilters}>Clear filters <X size={13} /></button>
+          )}
+        </div>
+
+        {shown.length > 0 ? (
+          <div className="story-grid">
+            {shown.map((story) => (
+              <article className="story-card" key={story.id}>
+                <a href={`/stories/${story.slug}`} className="story-card-image">
+                  {guideImage(story.slug) && (
+                    <img src={guideImage(story.slug)} alt={story.title} loading="lazy" referrerPolicy="no-referrer" />
+                  )}
+                  <button
+                    className="floating-save"
+                    onClick={(e) => { e.preventDefault(); toggleSave(story.id); }}
+                    aria-label="Save guide"
+                  >
+                    {saved.includes(story.id) ? <Check size={17} /> : <Bookmark size={17} />}
+                  </button>
+                </a>
+                <div className="story-meta">
+                  <span>{story.category}</span><span>Â·</span><span>{story.region}</span>
+                </div>
+                <a href={`/stories/${story.slug}`}>
+                  <h3>{story.title}</h3>
+                </a>
+                <p className="card-excerpt">{story.excerpt}</p>
+                <div className="story-footer">
+                  <span>{story.readTime}</span>
+                  <span className="read-mark">â†—</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            No guides found for "{query || activeCategory || activeRegion}".{' '}
+            <button onClick={clearFilters}>Clear filters</button>
+          </div>
+        )}
+
+        {hasMore && (
+          <div className="more-stories">
+            <button className="outline-button" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+              Load more guides ({filtered.length - visible} remaining)
+            </button>
+          </div>
+        )}
+        {!hasMore && shown.length > 0 && (
+          <div className="more-stories">
+            <p>You have reached the end of the library.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="home-ad"><AdSlot /></section>
+
+      <section className="magazine-band" id="magazine">
+        <div className="magazine-art">
+          <div className="magazine-cover">
+            <span>EXPRESSIONS<br />OF INDIA</span>
+            <div className="cover-art">âœ³</div>
+            <small>A FIELD GUIDE<br />TO THE EVERYDAY</small>
+          </div>
+        </div>
+        <div className="magazine-copy">
+          <div className="eyebrow">YOUR PERSONAL COLLECTION</div>
+          <h2>Keep what<br />moves <em>you.</em></h2>
+          <p>Save guides you want to return to. Your own corner of India.</p>
+          {signedIn ? (
+            <a className="dark-button" href="/account/saved-stories">
+              Open my collection <ArrowRight size={16} />
+            </a>
+          ) : (
+            <button
+              className="dark-button"
+              onClick={() => flash(saved.length ? `${saved.length} ${saved.length === 1 ? 'guide' : 'guides'} in your collection` : 'Save a guide to start your collection')}
+            >
+              Open my collection <ArrowRight size={16} />
+            </button>
+          )}
+          <span className="magazine-saved">{saved.length} {saved.length === 1 ? 'guide' : 'guides'} saved so far</span>
+
+          {savedEntries.length > 0 && (
+            <div className="collection-preview">
+              {savedEntries.slice(0, 4).map((e) => (
+                <a key={e.slug} href={`/stories/${e.slug}`} className="collection-preview-item">
+                  {guideImage(e.slug) ? (
+                    <img src={guideImage(e.slug)} alt={e.title} />
+                  ) : (
+                    <span className="collection-preview-fallback">âœ³</span>
+                  )}
+                  <span className="collection-preview-title">{e.title}</span>
+                </a>
+              ))}
+            </div>
+          )}
+
+          {topThemes.length > 0 && (
+            <div className="collection-themes">
+              <span className="collection-themes-label">Your themes</span>
+              {topThemes.map((t) => (
+                <span key={t} className="collection-theme">{t}</span>
+              ))}
+            </div>
+          )}
+
+          {savedEntries.length === 0 && (
+            <div className="collection-starter">
+              <span className="collection-starter-label">Start with these</span>
+              <div className="collection-starter-links">
+                {library.slice(0, 3).map((e) => (
+                  <a key={e.slug} href={`/stories/${e.slug}`}>{e.title}</a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <NewsletterBand />
+
+      <footer className="footer">
+        <a className="brand footer-brand" href="#top">
+          <LogoMark />
+          <span>expressions<span className="brand-of"> of </span>india</span>
+        </a>
+        <p>A living archive of Indian culture.</p>
+        <div className="footer-links">
+          <a href="#library">Library</a>
+          <a href="#regions">Regions</a>
+          <a href="#magazine">My collection</a>
+          <a href="/support">Support</a>
+          <a href="/store">Store</a>
+          <a href="/partner">Partner</a>
+          <a href="/events">Events</a>
+          <a href="/directory">Directory</a>
+          <a href="/my-expressions">My Expressions</a>
+        </div>
+        <div className="footer-legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+        <small>MADE WITH CARE, IN INDIA <span>Â© 2026 EXPRESSIONS OF INDIA</span></small>
+      </footer>
+
+      {toast && <div className="toast"><Check size={16} />{toast}</div>}
+    </main>
+  );
+}
