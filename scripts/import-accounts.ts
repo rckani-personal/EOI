@@ -1,5 +1,5 @@
 // Import account records from the old JSON file store into MySQL.
-// Usage: npx tsx scripts/import-accounts.ts [folder]
+// Usage: npx tsx scripts/import-accounts.ts [--if-empty] [folder]
 // Default folder: $EOI_ACCOUNT_DATA_DIR/users or .data/accounts/users
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -7,11 +7,22 @@ import { db } from '../src/lib/db';
 import { importAccountRecord, type UserAccountRecord } from '../src/lib/account-store';
 
 async function main() {
+  const args = process.argv.slice(2);
+  const ifEmpty = args.includes('--if-empty');
+  const folderArg = args.find((a) => a !== '--if-empty');
   const folder =
-    process.argv[2] ||
+    folderArg ||
     (process.env.EOI_ACCOUNT_DATA_DIR
       ? path.join(process.env.EOI_ACCOUNT_DATA_DIR, 'users')
       : path.join(process.cwd(), '.data', 'accounts', 'users'));
+
+  if (ifEmpty) {
+    const count = await db.user.count();
+    if (count > 0) {
+      console.log(`MySQL already has ${count} user(s); skipping JSON import.`);
+      return;
+    }
+  }
   let files: string[];
   try {
     files = (await fs.readdir(folder)).filter((name) => name.endsWith('.json'));
