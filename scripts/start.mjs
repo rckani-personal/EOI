@@ -32,6 +32,9 @@ if (hasManagedDatabase || process.env.DATABASE_URL) {
   console.warn('No database credentials are configured; starting the site without database-backed routes.');
 }
 
+// Rebuild to pick up source changes
+const build = spawnSync(process.execPath, ['scripts/build.mjs'], { stdio: 'inherit', env: { ...process.env, NODE_ENV: 'production' } });
+if (build.status !== 0) process.exit(build.status ?? 1);
 const runtimeEnv = { ...process.env, NODE_ENV: 'production' };
 const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--port', process.env.PORT || '3000', '--hostname', '0.0.0.0'], { stdio: 'inherit', env: runtimeEnv });
 server.on('exit', (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
