@@ -14,8 +14,8 @@ const img = (id: string, w = 1200) =>
 
 // Hero images for the static sections
 const heroImages = [
-  'photo-1508700115892-45ecd05ae2ad',
-  'photo-1518005020951-eccb494ad742',
+  'photo-1508700115892-45ecd05aad7c',
+  'photo-1590736969955-71cc94901144',
   'photo-1516280440614-37939bbacd81',
   'photo-1606293926075-69a00dbfde81',
 ];
@@ -83,8 +83,8 @@ export default function Home({
     return library.filter((s) => {
       const matchesQuery = !q || `${s.title} ${s.category} ${s.region} ${s.excerpt}`.toLowerCase().includes(q);
       const matchesCat = !activeCategory || s.category === activeCategory;
-      const matchesRegion = !activeRegion || s.region === activeRegion;
-      return matchesQuery && matchesCat && matchesRegion;
+      const matchesReg = !activeRegion || s.region === activeRegion;
+      return matchesQuery && matchesCat && matchesReg;
     });
   }, [query, activeCategory, activeRegion]);
 
@@ -141,7 +141,7 @@ export default function Home({
       </section>
 
       <section className="intro-strip">
-        <p><span className="intro-star">✳</span> A more thoughtful way to discover India.</p>
+        <p><span className="intro-star">✦</span> A more thoughtful way to discover India.</p>
         <p>Curated with care <span className="intro-divider">·</span> Rooted in place <span className="intro-divider">·</span> Always evolving</p>
       </section>
 
@@ -150,7 +150,7 @@ export default function Home({
       <section className="content-section" id="highlights">
         <div className="section-heading">
           <div>
-            <div className="eyebrow">THE EDITORS' SELECTION <span className="heading-rule" /></div>
+            <div className="eyebrow">THE EDITOR'S SELECTION <span className="heading-rule" /></div>
             <h2>Featured guides</h2>
             <p className="section-subtitle">A few threads worth following.</p>
           </div>
@@ -178,7 +178,7 @@ export default function Home({
               <a className="side-photo" href="/stories/weave">
                 <img src={guideImage('weave')} alt="Colorful handwoven Indian textile" />
               </a>
-              <div className="story-meta"><span>HANDLOOM &amp; TEXTILES</span><span>·</span><span>ASSAM</span></div>
+              <div className="story-meta"><span>HANDLOOM & TEXTILES</span><span>·</span><span>ASSAM</span></div>
               <a href="/stories/weave"><h3>A living river of silk in the hills of Assam</h3></a>
               <div className="story-footer">
                 <span>6 min read</span>
@@ -191,7 +191,7 @@ export default function Home({
               <span className="quote-mark">"</span>
               <blockquote>Tradition is not the worship of ashes, but the preservation of fire.</blockquote>
               <div className="quote-byline"><span className="quote-line" /> A thought to carry with you</div>
-              <span className="quote-flower">✳</span>
+              <span className="quote-flower">✦</span>
             </article>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function Home({
               value={query}
               onChange={(e) => { setQuery(e.target.value); setVisible(PAGE_SIZE); }}
               placeholder="Search guides, places, art forms…"
-            />
+              />
           </div>
         </div>
 
@@ -311,7 +311,7 @@ export default function Home({
                 <p className="card-excerpt">{story.excerpt}</p>
                 <div className="story-footer">
                   <span>{story.readTime}</span>
-                  <span className="read-mark">↗</span>
+                  <span className="read-mark">✓</span>
                 </div>
               </article>
             ))}
@@ -343,7 +343,7 @@ export default function Home({
         <div className="magazine-art">
           <div className="magazine-cover">
             <span>EXPRESSIONS<br />OF INDIA</span>
-            <div className="cover-art">✳</div>
+            <div className="magazine-cover-art">✧</div>
             <small>A FIELD GUIDE<br />TO THE EVERYDAY</small>
           </div>
         </div>
@@ -372,7 +372,7 @@ export default function Home({
                   {guideImage(e.slug) ? (
                     <img src={guideImage(e.slug)} alt={e.title} />
                   ) : (
-                    <span className="collection-preview-fallback">✳</span>
+                    <span className="collection-preview-fallback">✧</span>
                   )}
                   <span className="collection-preview-title">{e.title}</span>
                 </a>
@@ -384,48 +384,29 @@ export default function Home({
             <div className="collection-themes">
               <span className="collection-themes-label">Your themes</span>
               {topThemes.map((t) => (
-                <span key={t} className="collection-theme">{t}</span>
+                <span key={t} className="collection-themes-chip">{t}</span>
               ))}
-            </div>
-          )}
-
-          {savedEntries.length === 0 && (
-            <div className="collection-starter">
-              <span className="collection-starter-label">Start with these</span>
-              <div className="collection-starter-links">
-                {library.slice(0, 3).map((e) => (
-                  <a key={e.slug} href={`/stories/${e.slug}`}>{e.title}</a>
-                ))}
-              </div>
             </div>
           )}
         </div>
       </section>
 
+      <section className="home-ad"><AdSlot /></section>
+
       <NewsletterBand />
 
-      <footer className="footer">
-        <a className="brand footer-brand" href="#top">
+      <footer className="site-footer">
+        <div>
           <LogoMark />
-          <span>expressions<span className="brand-of"> of </span>india</span>
-        </a>
-        <p>A living archive of Indian culture.</p>
-        <div className="footer-links">
-          <a href="#library">Library</a>
-          <a href="#regions">Regions</a>
-          <a href="#magazine">My collection</a>
-          <a href="/support">Support</a>
-          <a href="/store">Store</a>
-          <a href="/partner">Partner</a>
-          <a href="/events">Events</a>
-          <a href="/directory">Directory</a>
-          <a href="/my-expressions">My Expressions</a>
+          <p>expressions of india · a living archive</p>
         </div>
-        <div className="footer-legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
-        <small>MADE WITH CARE, IN INDIA <span>© 2026 EXPRESSIONS OF INDIA</span></small>
+        <nav>
+          <a href="/support">Support</a>
+          <a href="/about">About</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+        </nav>
       </footer>
-
-      {toast && <div className="toast"><Check size={16} />{toast}</div>}
     </main>
   );
 }
