@@ -206,7 +206,7 @@ export default function Home({
         </div>
         <div className="region-cards" id="regions">
           <a href="#library" className="region-card region-one" onClick={() => { setActiveRegion('Assam'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
-            <img src={img('photo-1518005020951-ecbc494ad742', 700)} alt="North-East India landscape" />
+            <img src={img('photo-1518005020951-eccb494ad742', 700)} alt="North-East India landscape" />
             <span>01 — NORTH EAST</span><strong>Assam</strong>
           </a>
           <a href="#library" className="region-card region-two" onClick={() => { setActiveRegion('Tamil Nadu'); setActiveCategory(''); setVisible(PAGE_SIZE); }}>
@@ -299,7 +299,7 @@ export default function Home({
                     onClick={(e) => { e.preventDefault(); toggleSave(story.id); }}
                     aria-label="Save guide"
                   >
-                    {saved.includes(story.id) ? <Check size={17} /> : <Bookmark size={17} />}
+                    {saved.includes(story.id) ? <Check size={17} /> : <Bookmark>size={17} />}
                   </button>
                 </a>
                 <div className="story-meta">
