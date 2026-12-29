@@ -374,10 +374,6 @@ export default function Home({
                   ) : (
                     <span className="collection-preview-fallback">✧</span>
                   )}
-                  <img src={guideImage(e.slug)} alt={e.title} />
-                  ) : (
-                    <span className="collection-preview-fallback">✧</span>
-                  )}
                 </a>
               ))}
             </div>
