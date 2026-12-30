@@ -3,6 +3,7 @@
 
 import { dayIndex } from '@/lib/daily';
 import { guideImagePools } from '@/lib/guide-image-pools';
+import { guideImagePoolsExtra } from '@/lib/guide-image-pools-extra';
 
 export const guideFiles: Record<string, string> = {
   "dance": "Bharata Natyam Performance DS.jpg",
@@ -120,7 +121,7 @@ export const guideFiles: Record<string, string> = {
 // The cover image rotates each day through the curated image and the extra
 // pool for that story. The same day number gives the same image all day.
 const coverFileForDay = (slug: string, day: number) => {
-  const pool = [guideFiles[slug], ...(guideImagePools[slug] || [])].filter(Boolean);
+  const pool = [guideFiles[slug], ...(guideImagePools[slug] || []), ...(guideImagePoolsExtra[slug] || [])].filter(Boolean);
   if (pool.length === 0) return '';
   return pool[((day % pool.length) + pool.length) % pool.length];
 };
