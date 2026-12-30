@@ -16,6 +16,19 @@ const intervalMinutes = () => {
   return Number.isFinite(value) && value >= 5 ? value : 60;
 };
 
+const globalState = globalThis as unknown as {
+  __eoiEventsTimer?: NodeJS.Timeout;
+  __eoiEventsStartupTimer?: NodeJS.Timeout;
+  __eoiEventsLastCheck?: number;
+  __eoiEventsRefreshing?: boolean;
+  __eoiRefreshPromise?: Promise<RefreshResult> | null;
+  __eoiEventsCache?: { events: WorldEvent[]; at: number };
+};
+
+// Keep the event list in memory for a short time so page views and API calls
+// do not wait on the database each time. The hourly refresh clears it.
+const EVENTS_CACHE_MS = 60 * 1000;
+
 const withRelations = {
   category: true,
   venue: true,
@@ -84,6 +97,8 @@ function mapEvent(row: EventRow): WorldEvent {
 }
 
 export async function getUpcomingEvents(): Promise<WorldEvent[]> {
+  const cache = globalState.__eoiEventsCache;
+  if (cache && Date.now() - cache.at < EVENTS_CACHE_MS) return cache.events;
   maybeRefreshIfStale();
   try {
     const rows = await db.event.findMany({
@@ -97,15 +112,20 @@ export async function getUpcomingEvents(): Promise<WorldEvent[]> {
     });
     if (rows.length > 0) {
       registerLiveEventSlugs(rows.map((row) => row.slug));
-      return rows.map((row) => mapEvent(row as EventRow));
+      const events = rows.map((row) => mapEvent(row as EventRow));
+      globalState.__eoiEventsCache = { events, at: Date.now() };
+      return events;
     }
   } catch (error) {
     console.error('[events] could not read events from the database:', error);
   }
+  if (cache) return cache.events;
   return worldEvents;
 }
 
 export async function getEventBySlug(slug: string): Promise<WorldEvent | undefined> {
+  const cached = globalState.__eoiEventsCache?.events.find((event) => event.slug === slug);
+  if (cached) return cached;
   try {
     const row = await db.event.findUnique({
       where: { slug },
@@ -145,14 +165,6 @@ export async function getEventsBySlugs(slugs: string[]): Promise<Map<string, Wor
   return map;
 }
 
-const globalState = globalThis as unknown as {
-  __eoiEventsTimer?: NodeJS.Timeout;
-  __eoiEventsStartupTimer?: NodeJS.Timeout;
-  __eoiEventsLastCheck?: number;
-  __eoiEventsRefreshing?: boolean;
-  __eoiRefreshPromise?: Promise<RefreshResult> | null;
-};
-
 export async function refreshEventsNow(): Promise<RefreshResult> {
   if (globalState.__eoiRefreshPromise) return globalState.__eoiRefreshPromise;
   const promise = refreshEventbriteEvents()
@@ -170,6 +182,7 @@ export async function refreshEventsNow(): Promise<RefreshResult> {
     })
     .finally(() => {
       globalState.__eoiRefreshPromise = null;
+      globalState.__eoiEventsCache = undefined;
     });
   globalState.__eoiRefreshPromise = promise;
   return promise;
