@@ -9,6 +9,7 @@ import { currentUser } from '@/lib/session';
 import { recordStoryView } from '@/lib/account-store';
 import { guideImage, guideCreditPage } from '@/lib/guide-images';
 import { dayIndex, dailyOrder } from '@/lib/daily';
+import { dailyEditorialNote } from '@/lib/daily-editorial';
 import { bookSearchUrl, tourSearchUrl } from '@/lib/revenue';
 
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const day = dayIndex();
   const cover = guideImage(entry.slug, day);
   const credit = guideCreditPage(entry.slug, day);
+  const editorNote = dailyEditorialNote(entry.category, day);
 
   // Related articles (up to 3)
   const related = dailyOrder(
@@ -83,6 +85,10 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
 
         <div className="article-body">
           <p className="article-label">AN EVERGREEN CULTURE GUIDE</p>
+          <div style={{ borderLeft: '2px solid #b08a4a', padding: '2px 0 2px 18px', margin: '0 0 30px' }}>
+            <p className="article-label" style={{ marginBottom: '8px' }}>TODAY&apos;S EDITOR&apos;S NOTE</p>
+            <p style={{ fontStyle: 'italic' }}>{editorNote}</p>
+          </div>
           {entry.body.map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
           ))}
