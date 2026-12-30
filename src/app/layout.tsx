@@ -5,6 +5,7 @@ import './globals.css';
 import './revenue.css';
 import './logo.css';
 import './account.css';
+import './fixes.css';
 import { revenue } from '@/lib/revenue';
 export const metadata: Metadata = { title: 'Expressions of India — Culture, seen closer', description: 'A living archive of the art, people and traditions shaping India.' };
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
