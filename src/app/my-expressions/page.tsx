@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { auth } from '@/auth';
 import PageShell from '@/components/PageShell';
 import AuthButtons from '@/components/AuthButtons';
@@ -17,16 +18,16 @@ export const metadata = {
 };
 
 const sections = [
-  { title: 'My Profile', text: 'Name, photo, location and biography.', icon: User },
-  { title: 'My Interests', text: 'Cultural categories, regions, art forms and traditions.', icon: Heart },
-  { title: 'My Reading List', text: 'Saved guides and reading history.', icon: ArrowRight },
-  { title: 'My Magazines', text: 'Personal and followed magazines.', icon: ArrowRight },
-  { title: 'My Followed Topics', text: 'Topics, regions, artists and traditions you follow.', icon: ArrowRight },
-  { title: 'My Events', text: 'Saved events and recommendations.', icon: CalendarDays },
-  { title: 'My Newsletters', text: 'Subscriptions and delivery preferences.', icon: Mail },
-  { title: 'My Recommendations', text: 'Personalized guides and events.', icon: ArrowRight },
-  { title: 'Account Settings', text: 'Security, sessions and connected accounts.', icon: Settings },
-  { title: 'Privacy Settings', text: 'Consent, data export and deletion.', icon: Shield },
+  { title: 'My Profile', text: 'Name, photo, location and biography.', icon: User, href: '/account/profile' },
+  { title: 'My Interests', text: 'Cultural categories, regions, art forms and traditions.', icon: Heart, href: '/account/profile' },
+  { title: 'My Reading List', text: 'Saved guides and reading history.', icon: ArrowRight, href: '/account/saved-stories' },
+  { title: 'My Magazines', text: 'Personal and followed magazines.', icon: ArrowRight, href: '/account/magazines' },
+  { title: 'My Followed Topics', text: 'Topics, regions, artists and traditions you follow.', icon: ArrowRight, href: '/account/my-expressions' },
+  { title: 'My Events', text: 'Saved events and recommendations.', icon: CalendarDays, href: '/account/events' },
+  { title: 'My Newsletters', text: 'Subscriptions and delivery preferences.', icon: Mail, href: '/account/newsletter' },
+  { title: 'My Recommendations', text: 'Personalized guides and events.', icon: ArrowRight, href: '/account/my-expressions' },
+  { title: 'Account Settings', text: 'Security, sessions and connected accounts.', icon: Settings, href: '/account/settings' },
+  { title: 'Privacy Settings', text: 'Consent, data export and deletion.', icon: Shield, href: '/account/settings' },
 ];
 
 export default async function MyExpressionsPage() {
@@ -69,12 +70,12 @@ export default async function MyExpressionsPage() {
           {sections.map((s) => {
             const Icon = s.icon;
             return (
-              <div className="info-card" key={s.title}>
+              <Link className="info-card info-card-link" href={s.href} key={s.title}>
                 <h3>
                   <Icon size={16} /> {s.title}
                 </h3>
                 <p>{s.text}</p>
-              </div>
+              </Link>
             );
           })}
         </div>

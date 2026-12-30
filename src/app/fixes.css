@@ -1,4 +1,8 @@
 /* Filters, search box, phone header and intro strip */
+.info-card-link{color:inherit;text-decoration:none;transition:border-color .15s}
+.info-card-link:hover{border-color:var(--terra)}
+.info-card-link:hover h3{color:var(--terra)}
+.info-card-link:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
 .search-box{display:flex;align-items:center;gap:8px;background:#fffdf9;border:1px solid var(--line);border-radius:3px;width:300px;flex:none;padding:0 12px}
 .search-box svg{color:var(--muted);flex:none}
 .search-box input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:13px var(--sans);color:var(--ink);padding:11px 0}
