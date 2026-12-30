@@ -35,3 +35,9 @@
 .empty-state{text-align:center;padding:50px 20px;color:var(--muted);font:italic 17px var(--serif)}
 .more-stories{text-align:center;margin-top:51px}
 .more-stories p{font:italic 12px var(--serif);color:#89877e}.filter-section { flex-direction: column; gap: 14px; margin-bottom: 22px; display: flex; }.filter-group { align-items: flex-start; gap: 14px; display: flex; }.filter-label { font: 700 8px var(--sans); letter-spacing: 1.2px; color: var(--muted); min-width: 62px; padding-top: 8px; }.results-bar { color: var(--muted); border-bottom: 1px solid var(--line); justify-content: space-between; align-items: center; margin-bottom: 28px; padding-bottom: 14px; font-size: 10px; display: flex; }.clear-filters { color: var(--terra); background: none; border: 0; align-items: center; gap: 5px; padding: 0; font-size: 10px; display: flex; }.region-one{background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,.15))}.region-two{background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,.15));background-position:center}.region-three{background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,.15));background-position:center}.collection-themes-chip{font-size:10px;background:rgba(37,38,32,.06);padding:4px 10px;border-radius:999px;color:var(--ink)}
+.site-footer{border-top:1px solid var(--line);padding:26px 7.1%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 26px;font-size:12px;color:var(--muted)}
+.site-footer>div{display:flex;align-items:center;gap:12px}
+.site-footer p{margin:0}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:20px;font-size:11px}
+.site-footer nav a:hover{color:var(--terra)}
+@media(max-width:650px){.site-footer{padding:24px 5%}}
