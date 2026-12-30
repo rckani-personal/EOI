@@ -1,0 +1,15 @@
+/* Filters, search box, phone header and intro strip */
+.search-box{display:flex;align-items:center;gap:8px;background:#fffdf9;border:1px solid var(--line);border-radius:3px;width:300px;flex:none;padding:0 12px}
+.search-box svg{color:var(--muted);flex:none}
+.search-box input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:13px var(--sans);color:var(--ink);padding:11px 0}
+.search-box input::placeholder{color:#9a988f}
+.search-box:focus-within{border-color:var(--terra)}
+.filter-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filter-chip{display:inline-flex;align-items:center;gap:5px;font:500 11px/1 var(--sans);color:#55564f;background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 13px;white-space:nowrap}
+.filter-chip:hover{border-color:var(--terra);color:var(--terra)}
+.filter-chip.active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.filter-more{display:inline-flex;align-items:center;gap:4px;font:600 10px/1 var(--sans);letter-spacing:.3px;color:var(--terra);background:none;border:1px dashed #c9c6bc;border-radius:999px;padding:7px 12px;white-space:nowrap}
+.filter-more:hover{border-color:var(--terra)}
+.filter-select{display:none}
+.intro-strip p{margin:0}
+@media(max-width:650px){.search-box{width:100%;margin-top:22px}.filter-section{gap:12px}.filter-group{flex-direction:column;align-items:stretch;gap:7px}.filter-label{padding-top:0}.filter-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.filter-row::-webkit-scrollbar{display:none}.filter-more{display:none}.topbar{padding:0 4%}.topbar .search-open{display:none}.topbar .brand{font-size:13px;gap:8px}.topbar .brand-mark{width:25px;height:25px;font-size:18px}.header-actions{gap:5px}.icon-button,.menu-button{padding:5px}.profile-menu-root{gap:5px}.profile-guest-link{font-size:11px;padding:6px 2px}.profile-guest-cta{padding:7px 8px;font-size:10px}.article-nav{padding:0 4%;gap:8px}.article-nav .brand{font-size:13px;gap:8px;min-width:0;overflow:hidden}.article-nav .brand-mark{width:25px;height:25px;font-size:18px}.article-nav .back-link{font-size:0;gap:0;flex:none}.page-nav-right{gap:10px;flex:none}.intro-strip{height:auto;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 7%}.intro-strip p:first-child{font-size:14px}.intro-strip p:last-child{font-size:9px;line-height:1.6}.intro-divider{padding:0 5px}}
