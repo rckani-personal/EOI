@@ -1,8 +1,10 @@
-// Daily content refresh. Refreshes events from Eventbrite and clears the
-// Next.js page cache so pages rebuild with fresh data.
+// Daily content refresh. Refreshes events from Eventbrite, rotates the daily
+// stories and cover images (by date), and clears the Next.js page cache so
+// pages rebuild with fresh data.
 
 import { refreshEventsNow } from '@/lib/events-server';
 import type { RefreshResult } from '@/lib/event-ingest';
+import { dayIndex } from '@/lib/daily';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -37,6 +39,7 @@ function revalidatePages() {
 export async function refreshAllContent(): Promise<RefreshResult> {
   const result = await refreshEventsNow();
   revalidatePages();
+  console.log('[content] story rotation day:', dayIndex());
   return result;
 }
 
