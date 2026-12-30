@@ -17,8 +17,8 @@ function createAdapter() {
     connectionLimit: 2,
     minimumIdle: 0,
     idleTimeout: 30,
-    acquireTimeout: 15000,
-    connectTimeout: 10000,
+    acquireTimeout: 5000,
+    connectTimeout: 5000,
   });
 }
 export const db = globalForPrisma.prisma ?? new PrismaClient({ adapter: createAdapter() });
