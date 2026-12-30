@@ -21,6 +21,7 @@ export interface WorldEvent {
   start: string;
   end?: string;
   registrationUrl?: string;
+  affiliateUrl?: string;
   sourceName?: string;
   sourceUrl?: string;
   imageUrl?: string;
@@ -74,9 +75,7 @@ export const worldEvents: WorldEvent[] = [
     timezone: 'Europe/London',
     start: '2027-03-14T19:00:00+00:00',
     end: '2027-03-14T21:30:00+00:00',
-    registrationUrl: 'https://example.org/carnatic-evening',
     sourceName: 'South Asian Music Trust',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
   },
   {
@@ -95,9 +94,7 @@ export const worldEvents: WorldEvent[] = [
     timezone: 'Asia/Kolkata',
     start: '2027-02-20T10:00:00+05:30',
     end: '2027-02-22T18:00:00+05:30',
-    registrationUrl: 'https://example.org/threads-of-india',
     sourceName: 'Crafts Council of India',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
   },
   {
@@ -116,9 +113,7 @@ export const worldEvents: WorldEvent[] = [
     lng: -79.336,
     timezone: 'America/Toronto',
     start: '2027-04-05T18:30:00-04:00',
-    registrationUrl: 'https://example.org/margam-toronto',
     sourceName: 'Kalakshetra Alumni North America',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
   },
   {
@@ -137,9 +132,7 @@ export const worldEvents: WorldEvent[] = [
     timezone: 'Asia/Kolkata',
     start: '2027-01-29T10:00:00+05:30',
     end: '2027-02-02T18:00:00+05:30',
-    registrationUrl: 'https://example.org/jlf',
     sourceName: 'Teamwork Arts',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
   },
   {
@@ -157,9 +150,7 @@ export const worldEvents: WorldEvent[] = [
     lng: 103.8564,
     timezone: 'Asia/Singapore',
     start: '2027-05-16T19:30:00+08:00',
-    registrationUrl: 'https://example.org/odissi-singapore',
     sourceName: 'Singapore Indian Fine Arts Society',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
   },
   {
@@ -177,9 +168,7 @@ export const worldEvents: WorldEvent[] = [
     lng: 72.5714,
     timezone: 'Asia/Kolkata',
     start: '2027-03-01T07:30:00+05:30',
-    registrationUrl: 'https://example.org/ahmedabad-walk',
     sourceName: 'Ahmedabad Heritage Centre',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
   },
   {
@@ -197,9 +186,7 @@ export const worldEvents: WorldEvent[] = [
     timezone: 'Europe/Berlin',
     start: '2027-06-10T10:00:00+02:00',
     end: '2027-09-30T18:00:00+02:00',
-    registrationUrl: 'https://example.org/berlin-indian-art',
     sourceName: 'Museum of Asian Art, Berlin',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
   },
   {
@@ -217,9 +204,7 @@ export const worldEvents: WorldEvent[] = [
     timezone: 'Asia/Dubai',
     start: '2027-11-12T17:00:00+04:00',
     end: '2027-11-14T23:00:00+04:00',
-    registrationUrl: 'https://example.org/dubai-festival',
     sourceName: 'EOI Cultural Trust',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
     isSponsored: true,
   },
@@ -236,13 +221,39 @@ export const worldEvents: WorldEvent[] = [
     country: 'Worldwide',
     timezone: 'Asia/Kolkata',
     start: '2027-02-01T18:00:00+05:30',
-    registrationUrl: 'https://example.org/kathak-workshop',
     sourceName: 'Kathak Kendra',
-    sourceUrl: 'https://example.org',
     status: 'scheduled',
     isVirtual: true,
   },
 ];
 
-export const worldEventBySlug = (slug: string) =>
+export const sampleEventBySlug = (slug: string) =>
   worldEvents.find((e) => e.slug === slug);
+
+// Live events are read from the database. A small shared registry lets the
+// account store validate saved live event slugs without a schema or async change.
+const liveSlugStore = globalThis as unknown as { __eoiLiveEventSlugs?: Set<string> };
+
+export function registerLiveEventSlugs(slugs: string[]) {
+  const set = liveSlugStore.__eoiLiveEventSlugs ?? (liveSlugStore.__eoiLiveEventSlugs = new Set<string>());
+  for (const slug of slugs) if (slug) set.add(slug);
+}
+
+export const worldEventBySlug = (slug: string) => {
+  const sample = sampleEventBySlug(slug);
+  if (sample) return sample;
+  if (liveSlugStore.__eoiLiveEventSlugs?.has(slug)) {
+    return {
+      slug,
+      title: slug,
+      category: '',
+      summary: '',
+      venue: '',
+      city: '',
+      country: '',
+      start: new Date(0).toISOString(),
+      status: 'scheduled' as const,
+    } satisfies WorldEvent;
+  }
+  return undefined;
+};

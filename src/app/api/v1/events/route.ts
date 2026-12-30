@@ -1,4 +1,4 @@
-import { worldEvents } from '@/lib/events';
+import { getUpcomingEvents } from '@/lib/events-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +9,7 @@ export async function GET(request: Request) {
   const q = (params.get('q') || '').toLowerCase();
   const virtual = params.get('virtual') === '1';
 
+  const worldEvents = await getUpcomingEvents();
   const filtered = worldEvents.filter((e) => {
     if (category && e.category !== category) return false;
     if (country && e.country !== country) return false;
