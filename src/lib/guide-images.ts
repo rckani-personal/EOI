@@ -1,6 +1,9 @@
 // Wikimedia Commons file names for each guide cover image.
 // Images are loaded from Wikimedia Commons, like the site's other editorial images.
 
+import { dayIndex } from '@/lib/daily';
+import { guideImagePools } from '@/lib/guide-image-pools';
+
 export const guideFiles: Record<string, string> = {
   "dance": "Bharata Natyam Performance DS.jpg",
   "odissi-dance": "Odissi Performance DS.jpg",
@@ -114,12 +117,24 @@ export const guideFiles: Record<string, string> = {
   "north-east-hornbill": "Hornbill Festival, Pix by Vikramjit Kakati.jpg"
 };
 
-export const guideImage = (slug: string) =>
-  guideFiles[slug]
-    ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(guideFiles[slug])}?width=900`
-    : '';
+// The cover image rotates each day through the curated image and the extra
+// pool for that story. The same day number gives the same image all day.
+const coverFileForDay = (slug: string, day: number) => {
+  const pool = [guideFiles[slug], ...(guideImagePools[slug] || [])].filter(Boolean);
+  if (pool.length === 0) return '';
+  return pool[((day % pool.length) + pool.length) % pool.length];
+};
 
-export const guideCreditPage = (slug: string) =>
-  guideFiles[slug]
-    ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(guideFiles[slug].replace(/ /g, '_'))}`
+export const guideImage = (slug: string, day: number = dayIndex()) => {
+  const file = coverFileForDay(slug, day);
+  return file
+    ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=900`
     : '';
+};
+
+export const guideCreditPage = (slug: string, day: number = dayIndex()) => {
+  const file = coverFileForDay(slug, day);
+  return file
+    ? `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, '_'))}`
+    : '';
+};
