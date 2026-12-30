@@ -11,7 +11,13 @@ function createAdapter() {
     user: process.env.DB_USER || decodeURIComponent(parsed?.username || 'root'),
     password: process.env.DB_PASSWORD || decodeURIComponent(parsed?.password || 'root'),
     database: process.env.DB_NAME || decodeURIComponent(parsed?.pathname.slice(1) || 'expressions_india'),
-    connectionLimit: 5,
+    // Keep the pool small and do not hold idle connections open. The managed
+    // database has a low connection limit shared by preview and publish apps.
+    connectionLimit: 3,
+    minimumIdle: 0,
+    idleTimeout: 60,
+    acquireTimeout: 20000,
+    connectTimeout: 15000,
   });
 }
 export const db = globalForPrisma.prisma ?? new PrismaClient({ adapter: createAdapter() });

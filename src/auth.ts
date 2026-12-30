@@ -73,7 +73,8 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         // Pass the internal account id through to the jwt callback.
         (user as { id?: string }).id = rec.id;
         return true;
-      } catch {
+      } catch (error) {
+        console.error('[auth] OAuth sign-in failed:', error);
         return false;
       }
     },
