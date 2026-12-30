@@ -8,7 +8,10 @@ import { libraryBySlug } from '@/lib/library';
 import { currentUser } from '@/lib/session';
 import { recordStoryView } from '@/lib/account-store';
 import { guideImage, guideCreditPage } from '@/lib/guide-images';
+import { dayIndex, dailyOrder } from '@/lib/daily';
 import { bookSearchUrl, tourSearchUrl } from '@/lib/revenue';
+
+export const dynamic = 'force-dynamic';
 
 export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -26,11 +29,16 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
     );
   }
 
+  // Cover image and related stories rotate every day.
+  const day = dayIndex();
+  const cover = guideImage(entry.slug, day);
+  const credit = guideCreditPage(entry.slug, day);
+
   // Related articles (up to 3)
-  const related = entry.relatedIds
-    .map((id) => libraryBySlug[id])
-    .filter(Boolean)
-    .slice(0, 3);
+  const related = dailyOrder(
+    entry.relatedIds.map((id) => libraryBySlug[id]).filter(Boolean),
+    day,
+  ).slice(0, 3);
 
   const rec = await currentUser();
   if (rec) await recordStoryView(rec.id, slug);
@@ -53,8 +61,8 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
       </header>
 
       <div className="article-hero">
-        {guideImage(entry.slug) && (
-          <img src={guideImage(entry.slug)} alt={entry.title} referrerPolicy="no-referrer" />
+        {cover && (
+          <img src={cover} alt={entry.title} referrerPolicy="no-referrer" />
         )}
         <div className="article-overlay" />
         <div className="article-heading">
@@ -115,10 +123,10 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
             </aside>
           )}
 
-          {guideCreditPage(slug) && (
+          {credit && (
             <p style={{ font: '11px/1.6 var(--sans)', color: '#77766e', margin: '28px 0 0' }}>
               Cover image via{' '}
-              <a href={guideCreditPage(slug)} target="_blank" rel="noreferrer">Wikimedia Commons</a>
+              <a href={credit} target="_blank" rel="noreferrer">Wikimedia Commons</a>
             </p>
           )}
 
