@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Bookmark, Check, Share2 } from 'lucide-react';
 
 export default function StoryActions({
@@ -14,36 +14,23 @@ export default function StoryActions({
   const [saved, setSaved] = useState(initialSaved);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (signedIn) return;
-    try {
-      setSaved((JSON.parse(localStorage.getItem('ei-saved') || '[]') as string[]).includes(slug));
-    } catch {}
-  }, [slug, signedIn]);
-
   async function toggle() {
-    if (signedIn) {
-      try {
-        const res = await fetch('/api/account/saved-stories', {
-          method: saved ? 'DELETE' : 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug }),
-        });
-        if (res.status === 401) {
-          location.href = `/sign-in?next=${encodeURIComponent(`/stories/${slug}`)}&reason=signin`;
-          return;
-        }
-        if (res.ok) setSaved(!saved);
-      } catch {}
+    if (!signedIn) {
+      location.href = `/sign-in?next=${encodeURIComponent(`/stories/${slug}`)}&reason=signin`;
       return;
     }
-    let items: string[] = [];
     try {
-      items = JSON.parse(localStorage.getItem('ei-saved') || '[]');
+      const res = await fetch('/api/account/saved-stories', {
+        method: saved ? 'DELETE' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug }),
+      });
+      if (res.status === 401) {
+        location.href = `/sign-in?next=${encodeURIComponent(`/stories/${slug}`)}&reason=signin`;
+        return;
+      }
+      if (res.ok) setSaved(!saved);
     } catch {}
-    const next = items.includes(slug) ? items.filter((x) => x !== slug) : [...items, slug];
-    localStorage.setItem('ei-saved', JSON.stringify(next));
-    setSaved(!saved);
   }
 
   async function share() {

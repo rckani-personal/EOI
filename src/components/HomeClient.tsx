@@ -34,10 +34,7 @@ export default function Home({
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   const [activeRegion, setActiveRegion] = useState('');
-  const [saved, setSaved] = useState<string[]>(() => {
-    if (signedIn) return initialSaved;
-    try { return JSON.parse(localStorage.getItem('ei-saved') || '[]'); } catch { return []; }
-  });
+  const [saved, setSaved] = useState<string[]>(() => (signedIn ? initialSaved : []));
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -71,12 +68,7 @@ export default function Home({
       flash(isSaved ? 'Removed from your saved stories' : 'Saved to My Saved Stories');
       return;
     }
-    setSaved((old) => {
-      const next = old.includes(id) ? old.filter((x) => x !== id) : [...old, id];
-      localStorage.setItem('ei-saved', JSON.stringify(next));
-      return next;
-    });
-    flash(isSaved ? 'Removed from your collection' : 'Saved to your collection');
+    window.location.href = `/sign-in?next=${encodeURIComponent('/account/saved-stories')}&reason=signin`;
   };
 
   const filtered = useMemo(() => {
@@ -132,7 +124,7 @@ export default function Home({
           <a href="/support">Support</a>
           <a href="/events">Events</a>
           <a href="/my-expressions">My Expressions</a>
-          <a href="#magazine">My collection <span className="saved-count">{saved.length || ''}</span></a>
+          <a href="/account/saved-stories">My collection <span className="saved-count">{saved.length || ''}</span></a>
         </nav>
         <div className="header-actions">
           <button className="icon-button search-open" aria-label="Focus search" onClick={() => document.getElementById('search')?.focus()}>
@@ -365,19 +357,10 @@ export default function Home({
         <div className="magazine-copy">
           <div className="eyebrow">YOUR PERSONAL COLLECTION</div>
           <h2>Keep what<br />moves <em>you.</em></h2>
-          <p>Save guides you want to return to. Your own corner of India.</p>
-          {signedIn ? (
-            <a className="dark-button" href="/account/saved-stories">
-              Open my collection <ArrowRight size={16} />
-            </a>
-          ) : (
-            <button
-              className="dark-button"
-              onClick={() => flash(saved.length ? `${saved.length} ${saved.length === 1 ? 'guide' : 'guides'} in your collection` : 'Save a guide to start your collection')}
-            >
-              Open my collection <ArrowRight size={16} />
-            </button>
-          )}
+          <p>{signedIn ? 'Save guides you want to return to. Your own corner of India.' : 'Sign in to save guides and keep your own corner of India.'}</p>
+          <a className="dark-button" href="/account/saved-stories">
+            Open my collection <ArrowRight size={16} />
+          </a>
           <span className="magazine-saved">{saved.length} {saved.length === 1 ? 'guide' : 'guides'} saved so far</span>
 
           {savedEntries.length > 0 && (
