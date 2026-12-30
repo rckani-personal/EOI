@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowRight, Bookmark, Check, ChevronDown, Menu, Search, X } from 'lucide-react';
 import { library, libraryBySlug, categories, regions } from '@/lib/library';
 import { guideImage } from '@/lib/guide-images';
+import { dailyFeatured, dailyOrder } from '@/lib/daily';
 import AdSlot from '@/components/AdSlot';
 import NewsletterBand from '@/components/NewsletterBand';
 import LogoMark from '@/components/LogoMark';
@@ -21,11 +22,13 @@ const heroImages = [
 ];
 
 export default function Home({
+  day,
   profileMenu,
   signedIn = false,
   initialSaved = [],
   forYou = null,
 }: {
+  day: number;
   profileMenu?: ReactNode;
   signedIn?: boolean;
   initialSaved?: string[];
@@ -71,15 +74,19 @@ export default function Home({
     window.location.href = `/sign-in?next=${encodeURIComponent('/account/saved-stories')}&reason=signin`;
   };
 
+  // New order and new lead stories each day.
+  const orderedLibrary = useMemo(() => dailyOrder(library, day), [day]);
+  const featured = useMemo(() => dailyFeatured(library, day), [day]);
+
   const filtered = useMemo(() => {
     const q = query.toLowerCase();
-    return library.filter((s) => {
+    return orderedLibrary.filter((s) => {
       const matchesQuery = !q || `${s.title} ${s.category} ${s.region} ${s.excerpt}`.toLowerCase().includes(q);
       const matchesCat = !activeCategory || s.category === activeCategory;
       const matchesReg = !activeRegion || s.region === activeRegion;
       return matchesQuery && matchesCat && matchesReg;
     });
-  }, [query, activeCategory, activeRegion]);
+  }, [orderedLibrary, query, activeCategory, activeRegion]);
 
   const shown = filtered.slice(0, visible);
   const hasMore = visible < filtered.length;
@@ -166,36 +173,40 @@ export default function Home({
           <a className="text-link" href="#library">View all guides <ArrowRight size={15} /></a>
         </div>
         <div className="feature-grid">
-          <article className="feature-main">
-            <a href="/stories/dance" className="feature-photo">
-              <img src={guideImage('dance')} alt="Classical Indian dancer performing on stage" />
-            </a>
-            <div className="story-meta"><span>PERFORMING ARTS</span><span>·</span><span>TAMIL NADU</span></div>
-            <a href="/stories/dance" className="story-title-link">
-              <h3>The stories a dancer tells with her hands</h3>
-            </a>
-            <p className="story-excerpt">In Bharatanatyam, a single gesture can hold an entire world. Meet the artists keeping that language alive.</p>
-            <div className="story-footer">
-              <span>8 min read</span>
-              <button className="save-button" onClick={() => toggleSave('dance')} aria-label="Save story">
-                {saved.includes('dance') ? <Check size={17} /> : <Bookmark size={17} />}
-              </button>
-            </div>
-          </article>
-          <div className="feature-side">
-            <article className="side-story">
-              <a className="side-photo" href="/stories/weave">
-                <img src={guideImage('weave')} alt="Colorful handwoven Indian textile" />
+          {featured && (
+            <article className="feature-main">
+              <a href={`/stories/${featured.main.slug}`} className="feature-photo">
+                <img src={guideImage(featured.main.slug, day)} alt={featured.main.title} />
               </a>
-              <div className="story-meta"><span>HANDLOOM & TEXTILES</span><span>·</span><span>ASSAM</span></div>
-              <a href="/stories/weave"><h3>A living river of silk in the hills of Assam</h3></a>
+              <div className="story-meta"><span>{featured.main.category}</span><span>·</span><span>{featured.main.region}</span></div>
+              <a href={`/stories/${featured.main.slug}`} className="story-title-link">
+                <h3>{featured.main.title}</h3>
+              </a>
+              <p className="story-excerpt">{featured.main.excerpt}</p>
               <div className="story-footer">
-                <span>6 min read</span>
-                <button className="save-button" onClick={() => toggleSave('weave')} aria-label="Save story">
-                  {saved.includes('weave') ? <Check size={17} /> : <Bookmark size={17} />}
+                <span>{featured.main.readTime}</span>
+                <button className="save-button" onClick={() => toggleSave(featured.main.id)} aria-label="Save story">
+                  {saved.includes(featured.main.id) ? <Check size={17} /> : <Bookmark size={17} />}
                 </button>
               </div>
             </article>
+          )}
+          <div className="feature-side">
+            {featured && (
+              <article className="side-story">
+                <a className="side-photo" href={`/stories/${featured.side.slug}`}>
+                  <img src={guideImage(featured.side.slug, day)} alt={featured.side.title} />
+                </a>
+                <div className="story-meta"><span>{featured.side.category}</span><span>·</span><span>{featured.side.region}</span></div>
+                <a href={`/stories/${featured.side.slug}`}><h3>{featured.side.title}</h3></a>
+                <div className="story-footer">
+                  <span>{featured.side.readTime}</span>
+                  <button className="save-button" onClick={() => toggleSave(featured.side.id)} aria-label="Save story">
+                    {saved.includes(featured.side.id) ? <Check size={17} /> : <Bookmark size={17} />}
+                  </button>
+                </div>
+              </article>
+            )}
             <article className="quote-card">
               <span className="quote-mark">"</span>
               <blockquote>Tradition is not the worship of ashes, but the preservation of fire.</blockquote>
@@ -300,8 +311,8 @@ export default function Home({
             {shown.map((story) => (
               <article className="story-card" key={story.id}>
                 <a href={`/stories/${story.slug}`} className="story-card-image">
-                  {guideImage(story.slug) && (
-                    <img src={guideImage(story.slug)} alt={story.title} loading="lazy" referrerPolicy="no-referrer" />
+                  {guideImage(story.slug, day) && (
+                    <img src={guideImage(story.slug, day)} alt={story.title} loading="lazy" referrerPolicy="no-referrer" />
                   )}
                   <button
                     className="floating-save"
@@ -367,8 +378,8 @@ export default function Home({
             <div className="collection-preview">
               {savedEntries.slice(0, 4).map((e) => (
                 <a key={e.slug} href={`/stories/${e.slug}`} className="collection-preview-item">
-                  {guideImage(e.slug) ? (
-                    <img src={guideImage(e.slug)} alt={e.title} />
+                  {guideImage(e.slug, day) ? (
+                    <img src={guideImage(e.slug, day)} alt={e.title} />
                   ) : (
                     <span className="collection-preview-fallback">✧</span>
                   )}
