@@ -1,6 +1,9 @@
 import PageShell from '@/components/PageShell';
 import EventsExplorer from '@/components/EventsExplorer';
 import { eventCategories } from '@/lib/events';
+import { getUpcomingEvents } from '@/lib/events-server';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Events Around the World — Expressions of India',
@@ -8,7 +11,8 @@ export const metadata = {
     'Discover Indian and global cultural events: music, dance, exhibitions, festivals, heritage walks and more.',
 };
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const events = await getUpcomingEvents();
   return (
     <PageShell
       eyebrow="EVENTS AROUND THE WORLD"
@@ -43,7 +47,11 @@ export default function EventsPage() {
 
       <section className="info-section">
         <h2>All events</h2>
-        <EventsExplorer />
+        <p>
+          Paid events open the official ticket page. Expressions of India may earn a commission from
+          partner links, at no extra cost to you.
+        </p>
+        <EventsExplorer events={events} />
       </section>
 
       <section className="info-section">

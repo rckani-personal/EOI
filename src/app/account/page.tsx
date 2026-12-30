@@ -4,7 +4,8 @@ import AccountNotice from '@/components/AccountNotice';
 import { pageUser } from '@/lib/session';
 import { profileCompletion } from '@/lib/account-store';
 import { libraryBySlug } from '@/lib/library';
-import { worldEventBySlug } from '@/lib/events';
+import { getEventsBySlugs } from '@/lib/events-server';
+import type { WorldEvent } from '@/lib/events';
 import { NEWSLETTERS } from '@/lib/account-options';
 import { recommendStories } from '@/lib/recommend';
 
@@ -20,8 +21,9 @@ export default async function AccountOverviewPage({
 
   const savedRecent = rec.savedStories.slice(0, 4).map((s) => ({ ...s, story: libraryBySlug[s.slug] })).filter((s) => s.story);
   const historyRecent = rec.readingHistory.slice(0, 4).map((h) => ({ ...h, story: libraryBySlug[h.slug] })).filter((h) => h.story);
-  const savedEvents = rec.savedEvents.map((slug) => worldEventBySlug(slug)).filter(Boolean) as NonNullable<ReturnType<typeof worldEventBySlug>>[];
-  const interestedEvents = rec.interestedEvents.map((slug) => worldEventBySlug(slug)).filter(Boolean) as NonNullable<ReturnType<typeof worldEventBySlug>>[];
+  const eventMap = await getEventsBySlugs([...rec.savedEvents, ...rec.interestedEvents]);
+  const savedEvents = rec.savedEvents.map((slug) => eventMap.get(slug)).filter(Boolean) as WorldEvent[];
+  const interestedEvents = rec.interestedEvents.map((slug) => eventMap.get(slug)).filter(Boolean) as WorldEvent[];
   const now = Date.now();
   const upcoming = [...savedEvents, ...interestedEvents]
     .filter((e, i, all) => all.findIndex((x) => x.slug === e.slug) === i && new Date(e.start).getTime() >= now)

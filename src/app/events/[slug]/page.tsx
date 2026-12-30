@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 import PageShell from '@/components/PageShell';
 import EventActions from '@/components/EventActions';
 import AccountNotice from '@/components/AccountNotice';
-import { worldEventBySlug } from '@/lib/events';
+import { getEventBySlug } from '@/lib/events-server';
+
+export const dynamic = 'force-dynamic';
 
 export default async function EventDetailPage({
   params,
@@ -15,8 +17,9 @@ export default async function EventDetailPage({
 }) {
   const { slug } = await params;
   const notice = await searchParams;
-  const event = worldEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) notFound();
+  const registerUrl = event.affiliateUrl || event.registrationUrl;
 
   return (
     <PageShell
@@ -98,8 +101,8 @@ export default async function EventDetailPage({
         <h2>Editorial summary by Expressions of India</h2>
         <p>{event.summary}</p>
         <p className="info-note">
-          Facts are based on the source listing. Missing details are not invented. Last verified
-          update: sample data.
+          Facts are based on the source listing. Missing details are not invented.
+          {event.sourceName ? ` Source: ${event.sourceName}.` : ' Editorial sample listing.'}
         </p>
       </section>
 
@@ -110,12 +113,12 @@ export default async function EventDetailPage({
           official event website.
         </p>
         <div className="info-actions">
-          {event.registrationUrl && (
+          {registerUrl && (
             <a
               className="btn-primary"
-              href={event.registrationUrl}
+              href={registerUrl}
               target="_blank"
-              rel="noopener noreferrer sponsored"
+              rel={`noopener noreferrer${event.affiliateUrl ? ' sponsored' : ''}`}
             >
               Register for event <ExternalLink size={14} />
             </a>
@@ -134,10 +137,11 @@ export default async function EventDetailPage({
             <ArrowLeft size={14} /> Back to events
           </Link>
         </div>
-        {event.isSponsored && (
+        {(event.isSponsored || event.affiliateUrl) && (
           <p className="info-note">
-            Sponsored listing. Expressions of India may earn a commission when you register through
-            certain partner links, at no additional cost to you.
+            {event.isSponsored ? 'Sponsored listing. ' : 'Paid registration. '}
+            Expressions of India may earn a commission when you register through certain partner
+            links, at no additional cost to you.
           </p>
         )}
       </section>

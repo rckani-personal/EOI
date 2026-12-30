@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import AccountNotice from '@/components/AccountNotice';
 import { pageUser } from '@/lib/session';
-import { worldEvents, worldEventBySlug, type WorldEvent } from '@/lib/events';
+import { type WorldEvent } from '@/lib/events';
+import { getEventsBySlugs, getUpcomingEvents } from '@/lib/events-server';
 import { COUNTRIES } from '@/lib/account-options';
 import {
   registerEventAction,
@@ -15,9 +16,6 @@ import {
 
 export const metadata = { title: 'My Events — Expressions of India' };
 
-const resolve = (slugs: string[]) =>
-  slugs.map((s) => worldEventBySlug(s)).filter(Boolean) as WorldEvent[];
-
 export default async function AccountEventsPage({
   searchParams,
 }: {
@@ -26,9 +24,15 @@ export default async function AccountEventsPage({
   const params = await searchParams;
   const rec = await pageUser('/account/events');
   const now = Date.now();
-  const saved = resolve(rec.savedEvents);
-  const interested = resolve(rec.interestedEvents);
-  const registered = rec.registeredEvents.map((r) => ({ ...r, event: worldEventBySlug(r.slug) }));
+  const eventMap = await getEventsBySlugs([
+    ...rec.savedEvents,
+    ...rec.interestedEvents,
+    ...rec.registeredEvents.map((r) => r.slug),
+  ]);
+  const worldEvents = await getUpcomingEvents();
+  const saved = rec.savedEvents.map((s) => eventMap.get(s)).filter(Boolean) as WorldEvent[];
+  const interested = rec.interestedEvents.map((s) => eventMap.get(s)).filter(Boolean) as WorldEvent[];
+  const registered = rec.registeredEvents.map((r) => ({ ...r, event: eventMap.get(r.slug) }));
   const liked = [...saved, ...interested, ...registered.map((r) => r.event).filter(Boolean) as WorldEvent[]].filter(
     (e, i, all) => all.findIndex((x) => x.slug === e.slug) === i,
   );

@@ -5,8 +5,6 @@ import { MapPin, Video } from 'lucide-react';
 import Link from 'next/link';
 import { eventCategories, worldEvents, type WorldEvent } from '@/lib/events';
 
-const countries = Array.from(new Set(worldEvents.map((e) => e.country))).sort();
-
 function formatDate(iso: string) {
   try {
     return new Date(iso).toLocaleString(undefined, {
@@ -22,20 +20,25 @@ function formatDate(iso: string) {
   }
 }
 
-export default function EventsExplorer() {
+export default function EventsExplorer({ events = worldEvents }: { events?: WorldEvent[] }) {
   const [category, setCategory] = useState('');
   const [country, setCountry] = useState('');
   const [virtualOnly, setVirtualOnly] = useState(false);
   const [view, setView] = useState<'list' | 'calendar'>('list');
 
+  const countries = useMemo(
+    () => Array.from(new Set(events.map((e) => e.country))).filter(Boolean).sort(),
+    [events],
+  );
+
   const filtered = useMemo(() => {
-    return worldEvents.filter((e) => {
+    return events.filter((e) => {
       if (category && e.category !== category) return false;
       if (country && e.country !== country) return false;
       if (virtualOnly && !e.isVirtual) return false;
       return true;
     });
-  }, [category, country, virtualOnly]);
+  }, [events, category, country, virtualOnly]);
 
   return (
     <div>
@@ -161,7 +164,9 @@ export default function EventsExplorer() {
         </ul>
       ) : (
         <div className="info-grid">
-          {filtered.map((e) => (
+          {filtered.map((e) => {
+            const registerUrl = e.affiliateUrl || e.registrationUrl;
+            return (
             <article className="info-card" key={e.slug}>
               <small>{e.category.toUpperCase()}</small>
               <h3>{e.title}</h3>
@@ -185,19 +190,23 @@ export default function EventsExplorer() {
                 <Link className="btn-outline" href={`/events/${e.slug}`}>
                   View details
                 </Link>
-                {e.registrationUrl && (
+                {registerUrl && (
                   <a
                     className="btn-outline"
-                    href={e.registrationUrl}
+                    href={registerUrl}
                     target="_blank"
-                    rel="noopener noreferrer sponsored"
+                    rel={`noopener noreferrer${e.affiliateUrl ? ' sponsored' : ''}`}
                   >
                     Register for event
                   </a>
                 )}
               </div>
+              {e.affiliateUrl && (
+                <span className="info-note">Paid event. We may earn a commission at no extra cost to you.</span>
+              )}
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 
