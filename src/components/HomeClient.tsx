@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowRight, Bookmark, Check, ChevronDown, Menu, Search, X } from 'lucide-react';
 import { library, libraryBySlug, categories, regions } from '@/lib/library';
 import { guideImage } from '@/lib/guide-images';
@@ -41,6 +41,7 @@ export default function Home({
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [showCatMore, setShowCatMore] = useState(false);
   const [showRegMore, setShowRegMore] = useState(false);
 
@@ -90,6 +91,22 @@ export default function Home({
 
   const shown = filtered.slice(0, visible);
   const hasMore = visible < filtered.length;
+
+  useEffect(() => {
+    if (!hasMore) return;
+    const node = sentinelRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible((v) => Math.min(v + PAGE_SIZE, filtered.length));
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, filtered.length, visible]);
 
   const clearFilters = () => {
     setQuery('');
@@ -324,10 +341,8 @@ export default function Home({
         )}
 
         {hasMore && (
-          <div className="more-stories">
-            <button className="outline-button" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-              Load more guides ({filtered.length - visible} remaining)
-            </button>
+          <div className="more-stories" ref={sentinelRef} aria-hidden="true">
+            <p>Loading more guides…</p>
           </div>
         )}
         {!hasMore && shown.length > 0 && (
