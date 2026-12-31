@@ -101,16 +101,22 @@ export async function getUpcomingEvents(): Promise<WorldEvent[]> {
   if (cache && Date.now() - cache.at < EVENTS_CACHE_MS) return cache.events;
   maybeRefreshIfStale();
   try {
+    // When an Eventbrite affiliate template is set, list only events that
+    // carry a commission link. Without the template, show all events.
+    const affiliateOnly = Boolean(
+      process.env.EVENTBRITE_AFFILIATE_TEMPLATE || process.env.EVENTS_AFFILIATE_TEMPLATE,
+    );
     const rows = await db.event.findMany({
       where: {
         status: { in: ['scheduled', 'postponed'] },
         startAt: { gte: new Date(Date.now() - 6 * 60 * 60 * 1000) },
+        ...(affiliateOnly ? { affiliateUrl: { not: null } } : {}),
       },
       include: withRelations,
       orderBy: { startAt: 'asc' },
       take: 300,
     });
-    if (rows.length > 0) {
+    if (rows.length > 0 || affiliateOnly) {
       registerLiveEventSlugs(rows.map((row) => row.slug));
       const events = rows.map((row) => mapEvent(row as EventRow));
       globalState.__eoiEventsCache = { events, at: Date.now() };
