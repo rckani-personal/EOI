@@ -27,5 +27,17 @@ An editorial cultural discovery platform focused on Indian arts, heritage, tradi
 - Optional Redis/BullMQ, S3-compatible storage, and external semantic search.
 - Deploy to Vercel or a Docker-capable host. External integrations remain optional until configured.
 
+## Central Administration Console
+A dedicated administration area at `/admin` is the operational control centre for the platform.
+- Dashboard with real business, editorial, events, monetization and system health metrics.
+- Editorial CMS with workflow states, source attribution and homepage placements.
+- Content source management with real RSS/Atom ingestion into the review queue.
+- Global events administration with approval, feature and status controls, event sources, job history and a coordinate plot.
+- User administration with audit logging and no exposure of secrets or private reading history.
+- Newsletter subscriber management and campaign management with suppression and delivery tracking.
+- Partner, affiliate link, conversion and commission administration with settlement states.
+- AI prompt versioning and request/cost monitoring.
+- Moderation queue, shared taxonomy, analytics, integration status, system health, RBAC (11 roles), audit logs and CSV exports.
+
 ## Current boundary
 The current runnable slice is a responsive editorial home with explicitly editorial sample stories, working Auth.js sign-in, header profile menu, full account dashboard with persistent private data, account APIs, personalization settings and admin overview. Story and event data are editorial sample sets. Live ingestion, maps, newsletter delivery provider and the live GoDaddy managed MySQL configuration remain pending.

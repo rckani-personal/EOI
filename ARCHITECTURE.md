@@ -39,3 +39,15 @@ The account module persists private data in GoDaddy managed MySQL through Prisma
 
 ## Operational decisions
 Use scheduled jobs to enqueue ingestion; jobs are idempotent, retryable, and rate limited by source. Keep API credentials server-only. Use MySQL metadata search first; evaluate an external vector-search provider only after a useful corpus exists. Do not store full publisher article text absent a license.
+
+
+## Central Administration Console
+- Routes live under `src/app/admin/**` with their own layout (`src/app/admin/layout.tsx`) and styles (`admin.css`).
+- Authentication uses the existing Auth.js session (`currentUser`). Authorisation is resolved on the server by `resolveAdminAccess` in `src/lib/admin/server.ts`: account role `ADMIN` or an email in `ADMIN_EMAILS` grants Super Admin, and explicit `AdminUserRole` rows grant other roles.
+- `src/lib/admin/rbac.ts` is the single role and permission catalog (11 roles, module and action permissions). It is pure data plus pure functions so tests and client navigation can use it safely. The database mirrors roles and permissions for reference and assignments.
+- Every admin page calls `requireAdminPage(permission)`; every server action calls an `actor(permission)` check; every admin API and export calls `requireAdminApi(permission)`. UI visibility is never the only control.
+- Mutations run through Next.js server actions in `src/app/admin/actions.ts`, validate input, use transactions for multi-row changes (conversion/commission status, campaign deliveries, role assignment guards), revalidate admin paths and append `AdminAuditLog` rows with actor, action, entity, metadata, IP and user agent.
+- Admin JSON API: `src/app/api/admin/[...path]/route.ts`. CSV export: `src/app/api/admin/export/route.ts`.
+- Content ingestion (`src/lib/admin/content-ingest.ts`) fetches registered RSS/Atom feeds with a timeout and user agent, stores metadata and a short excerpt only, deduplicates on canonical URL and stores new items as PENDING with source attribution.
+- Event ingestion reuses `refreshEventsNow()` from `src/lib/events-server.ts`; every manual or scheduled admin sync writes an `EventIngestionJob` and updates source health.
+- Secrets are never stored in the database or returned to the browser. Integration status is derived from environment secrets in the running app.
