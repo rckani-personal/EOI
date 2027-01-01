@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { accessHas, requireAdminPage } from '@/lib/admin/server';
-import { savePromptAction, activatePromptAction, setAiFeatureAction } from '@/app/admin/actions';
+import { savePromptAction, activatePromptAction } from '@/app/admin/actions';
+import { setAiFeatureAction } from '@/app/admin/ai-actions';
 import { PageHead, Badge, Empty, Notice, dateTime, money } from '@/components/admin-ui';
 
 export const metadata = { title: 'AI operations — Admin' };
