@@ -73,6 +73,7 @@ model User {
   preferredLocations UserPreferredLocation[]
   eventActivity   UserEventActivity[]
   storyViews      UserStoryView[]
+  adminRoles      AdminUserRole[]
 
   @@index([email])
 }
@@ -195,6 +196,11 @@ model ContentSource {
   pollIntervalMins Int             @default(360)
   lastFetchedAt    DateTime?
   publisherId      String?
+  categoryId       String?
+  languageId       String?
+  regionId         String?
+  lastStatus       String?
+  lastError        String?         @db.Text
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   publisher        Publisher?      @relation(fields: [publisherId], references: [id], onDelete: SetNull)
@@ -218,6 +224,12 @@ model Article {
   publishedAt    DateTime?
   status         ArticleStatus      @default(PENDING)
   relevanceScore Float              @default(0)
+  seoTitle       String?
+  seoDescription String?            @db.Text
+  sourceUrl      String?            @db.Text
+  originalPublishedAt DateTime?
+  attribution    String?            @db.Text
+  isOriginal     Boolean            @default(true)
   languageId     String?
   regionId       String?
   categoryId     String?
@@ -238,6 +250,7 @@ model Article {
   bookmarks      ArticleBookmark[]
   history        ReadingHistory[]
   features       EditorialFeature[]
+  workflow       EditorialWorkflow[]
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([categoryId, publishedAt(sort: Desc)])
@@ -422,6 +435,8 @@ model AdminAuditLog {
   entityType String
   entityId   String?
   metadata   Json?
+  ipAddress  String?
+  userAgent  String?
   createdAt  DateTime @default(now())
   actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
@@ -713,15 +728,24 @@ model Event {
   status            String           @default("scheduled")
   isVirtual         Boolean          @default(false)
   isSponsored       Boolean          @default(false)
+  approvalStatus    String           @default("approved")
+  isFeatured        Boolean          @default(false)
+  price             String?
+  currency          String?
+  officialSourceUrl String?          @db.Text
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
   bookmarks         EventBookmark[]
   follows           EventFollow[]
   clicks            EventClick[]
   images            EventImage[]
+  affiliateLinks    AffiliateLink[]
+  conversions       AffiliateConversion[]
 
   @@index([categoryId, startAt])
   @@index([status, startAt])
+  @@index([approvalStatus, startAt])
+  @@index([isFeatured])
 }
 
 model EventImage {
@@ -774,9 +798,16 @@ model AffiliatePartner {
   programName   String?
   partnerId     String?
   commissionModel String?
+  website       String?
+  contactEmail  String?
+  country       String?
+  notes         String?  @db.Text
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  links         AffiliateLink[]
+  conversions   AffiliateConversion[]
+  commissions   CommissionRecord[]
 
   @@index([name])
 }
@@ -801,4 +832,300 @@ model NewsletterSubscription {
   user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([email])
+}
+
+
+// --- Central Administration Console ---
+
+model AdminRole {
+  id          String                @id @default(cuid())
+  key         String                @unique
+  name        String
+  description String?               @db.Text
+  isSystem    Boolean               @default(true)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  permissions AdminRolePermission[]
+  users       AdminUserRole[]
+}
+
+model AdminPermission {
+  id          String                @id @default(cuid())
+  key         String                @unique
+  module      String
+  action      String
+  description String?
+  roles       AdminRolePermission[]
+
+  @@index([module])
+}
+
+model AdminRolePermission {
+  roleId       String
+  permissionId String
+  role         AdminRole       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   AdminPermission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model AdminUserRole {
+  id         String    @id @default(cuid())
+  userId     String
+  roleId     String
+  assignedBy String?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       AdminRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+}
+
+model EditorialWorkflow {
+  id         String   @id @default(cuid())
+  articleId  String
+  status     String
+  note       String?  @db.Text
+  actorId    String?
+  createdAt  DateTime @default(now())
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+}
+
+model EventSource {
+  id               String              @id @default(cuid())
+  name             String
+  kind             String              @default("eventbrite")
+  feedUrl          String?
+  isEnabled        Boolean             @default(true)
+  pollIntervalMins Int                 @default(60)
+  lastSyncAt       DateTime?
+  lastSuccessAt    DateTime?
+  lastFailureAt    DateTime?
+  lastError        String?             @db.Text
+  consecutiveErrors Int                @default(0)
+  quotaLimit       Int?
+  quotaUsed        Int?
+  quotaResetAt     DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  jobs             EventIngestionJob[]
+
+  @@index([isEnabled, lastSyncAt])
+}
+
+model EventIngestionJob {
+  id             String      @id @default(cuid())
+  sourceId       String
+  status         String      @default("queued")
+  attempts       Int         @default(0)
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  itemsRead      Int         @default(0)
+  itemsAccepted  Int         @default(0)
+  itemsRejected  Int         @default(0)
+  itemsDuplicate Int         @default(0)
+  error          String?     @db.Text
+  createdAt      DateTime    @default(now())
+  source         EventSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([sourceId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+}
+
+model AffiliateLink {
+  id          String           @id @default(cuid())
+  partnerId   String
+  eventId     String?
+  label       String
+  targetUrl   String           @db.Text
+  trackingUrl String           @db.Text
+  campaign    String?
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  partner     AffiliatePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  event       Event?           @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([partnerId, isActive])
+  @@index([eventId])
+}
+
+model AffiliateConversion {
+  id                 String           @id @default(cuid())
+  partnerId          String
+  linkId             String?
+  eventId            String?
+  externalId         String?
+  status             String           @default("pending")
+  amount             Decimal          @default(0) @db.Decimal(12, 2)
+  currency           String           @default("INR")
+  exchangeRate       Decimal?         @db.Decimal(18, 8)
+  baseAmount         Decimal?         @db.Decimal(12, 2)
+  exchangeRateSource String?
+  exchangeRateAt     DateTime?
+  note               String?          @db.Text
+  occurredAt         DateTime         @default(now())
+  verifiedAt         DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  partner            AffiliatePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  event              Event?           @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  commission         CommissionRecord?
+
+  @@unique([partnerId, externalId])
+  @@index([partnerId, status])
+  @@index([occurredAt])
+}
+
+model CommissionRecord {
+  id           String              @id @default(cuid())
+  conversionId String              @unique
+  partnerId    String
+  amount       Decimal             @default(0) @db.Decimal(12, 2)
+  currency     String              @default("INR")
+  status       String              @default("pending")
+  approvedAt   DateTime?
+  paidAt       DateTime?
+  payoutRef    String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  conversion   AffiliateConversion @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+  partner      AffiliatePartner    @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, status])
+  @@index([status, createdAt])
+}
+
+model NewsletterCampaign {
+  id           String                @id @default(cuid())
+  name         String
+  subject      String
+  preheader    String?
+  template     String                @default("editorial_digest")
+  segment      String                @default("all_subscribers")
+  body         String?               @db.Text
+  status       String                @default("draft")
+  scheduledAt  DateTime?
+  sentAt       DateTime?
+  createdById  String?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  deliveries   NewsletterDelivery[]
+
+  @@index([status, scheduledAt])
+}
+
+model NewsletterDelivery {
+  id             String             @id @default(cuid())
+  campaignId     String
+  email          String
+  status         String             @default("queued")
+  error          String?            @db.Text
+  sentAt         DateTime?
+  openedAt       DateTime?
+  clickedAt      DateTime?
+  bouncedAt      DateTime?
+  unsubscribedAt DateTime?
+  createdAt      DateTime           @default(now())
+  campaign       NewsletterCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, email])
+  @@index([campaignId, status])
+}
+
+model ModerationCase {
+  id            String    @id @default(cuid())
+  kind          String
+  targetType    String
+  targetId      String?
+  targetLabel   String?
+  summary       String    @db.Text
+  reporterEmail String?
+  status        String    @default("open")
+  priority      String    @default("normal")
+  assignedToId  String?
+  resolution    String?   @db.Text
+  resolvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, priority, createdAt(sort: Desc)])
+  @@index([kind])
+}
+
+model IntegrationConfiguration {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  name          String
+  category      String
+  provider      String?
+  status        String    @default("not_configured")
+  isEnabled     Boolean   @default(false)
+  config        Json?
+  lastCheckedAt DateTime?
+  lastSuccessAt DateTime?
+  lastError     String?   @db.Text
+  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime  @default(now())
+
+  @@index([category])
+}
+
+model AiPromptVersion {
+  id           String   @id @default(cuid())
+  feature      String
+  version      Int
+  provider     String
+  model        String
+  prompt       String   @db.Text
+  isActive     Boolean  @default(false)
+  createdById  String?
+  createdAt    DateTime @default(now())
+  requests     AiRequestLog[]
+
+  @@unique([feature, version])
+  @@index([feature, isActive])
+}
+
+model AiRequestLog {
+  id            String          @id @default(cuid())
+  feature       String
+  provider      String
+  model         String
+  promptVersionId String?
+  articleId     String?
+  eventId       String?
+  status        String          @default("ok")
+  costUsd       Decimal?        @db.Decimal(12, 6)
+  latencyMs     Int?
+  error         String?         @db.Text
+  outputExcerpt String?         @db.Text
+  qualityScore  Int?
+  createdAt     DateTime        @default(now())
+  promptVersion AiPromptVersion? @relation(fields: [promptVersionId], references: [id], onDelete: SetNull)
+
+  @@index([feature, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+}
+
+model HomepagePlacement {
+  id        String   @id @default(cuid())
+  slot      String
+  articleId String?
+  eventId   String?
+  title     String?
+  linkUrl   String?
+  priority  Int      @default(0)
+  startsAt  DateTime @default(now())
+  endsAt    DateTime?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slot, isActive, priority])
 }
