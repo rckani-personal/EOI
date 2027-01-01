@@ -1,6 +1,36 @@
 # Development Status
 
-## Current checkpoint — 28 Dec 2026
+## Current checkpoint — 31 Dec 2026
+**Phase:** Central Administration Console (`/admin`).
+
+### Implemented
+- Dedicated `/admin` area with persistent navigation, top bar search, breadcrumbs, responsive layout for desktop and tablet, empty/error states and status badges.
+- Server-side RBAC: 11 roles (Super Admin, Platform Admin, Editorial Admin, Editor, Events Admin, Content Operations Admin, Marketing Admin, Partnerships Admin, Finance Admin, Moderator, Analyst) and module/action permissions in `src/lib/admin/rbac.ts`, mirrored into `AdminRole`/`AdminPermission`/`AdminRolePermission`/`AdminUserRole`. Account `ADMIN` or `ADMIN_EMAILS` gives Super Admin. Every page, server action and admin API checks permissions on the server.
+- Audit logging with actor, action, entity, metadata, IP address and user agent; searchable/filterable `/admin/audit-logs`; admin login recorded.
+- Dashboard with real counts for users, newsletter, content, events, affiliate clicks, conversions, commissions, source and job health, AI usage and recent admin activity. Date range, category filter and hide/show widget links. Unavailable metrics (page views, retention, API error rate) are labelled as not tracked.
+- Editorial CMS: article create/edit with SEO, slug, category, region, language, source attribution, original/aggregated flag; workflow actions submit, approve, reject, publish, schedule, unpublish, archive and restore with `EditorialWorkflow` history; delete guard for published articles; homepage placements for seven slots.
+- Content sources: register, edit, map taxonomy, validate feed, enable/disable, run RSS/Atom ingestion with duplicate detection (unique canonical URL), job history, health tracking and repeated-failure alerts. New items enter the PENDING review queue with attribution.
+- Events administration: filters, manual add/edit (category, venue, organizer, coordinates, time zone, price/currency, registration and affiliate URLs), approval queue, feature, cancel/postpone, archive/delete, event sources, job history, retry, sync now, and an SVG coordinate plot. Hourly in-process sync continues.
+- Users: search, filter, profile summary, status and admin role display, suspend/reactivate, audit record on each admin list view; no passwords, tokens or private reading history shown.
+- Taxonomy: categories (with usage-safe delete), topics, regions and languages.
+- Newsletters and campaigns: subscriber search and suppression controls; campaign create/edit/preview/schedule/pause/send/delete; delivery rows and delivery/bounce/click/unsubscribe rates; sending refuses honestly when `NEWSLETTER_WEBHOOK_URL` is missing.
+- Partners, affiliates and revenue: partner profiles, referral links, partner-reported conversions with optional FX rate plus source and timestamp, commission lifecycle pending → approved → paid (payout reference required) or rejected, revenue by partner, recent clicks.
+- AI operations: prompt versioning for eight features, enable/disable per feature, request/cost/latency/error log, honest notice when no AI provider is connected.
+- Moderation queue with case creation, assignment state, priority and resolution. Shared taxonomy. Analytics with date range and CSV exports. Integrations page driven by environment secret presence. System health page with database check, migrations, job health, record counts and a clear list of security controls and gaps.
+- Roles page for role assignment, last-Super-Admin protection, permission matrix. Admin JSON API under `/api/admin/*` and CSV export at `/api/admin/export`.
+- Migration `20261231000000_admin_console` adds admin tables and additive columns. Server actions use transactions for conversion/commission, campaign delivery and prompt activation flows.
+- Tests: 7 new tests for RBAC catalog, least privilege, permission merging, MFA flags and RSS/Atom parsing. `npm run typecheck` passes.
+
+### Limitations
+- MFA for privileged roles is not available in this deployment; privileged roles are flagged and the gap is shown on `/admin/system`.
+- Page views, guest vs registered traffic, retention and request-level API error rates are not collected; they are reported as not tracked.
+- Scheduled campaign sending and timed article publishing store schedules, but no separate timed worker is connected; sending and publishing run from admin actions.
+- Campaign open/click/unsubscribe rates show zero until the email provider sends event callbacks.
+- AI generation does not run without `AI_PROVIDER` and `AI_API_KEY`. AI request logging helpers are ready for a provider adapter.
+- Content ingestion covers RSS/Atom feeds. API, institution and manual source kinds are recorded but do not have adapters yet.
+- Facebook login app, Razorpay account approval, Eventbrite affiliate template and newsletter provider remain pending from earlier checkpoints.
+
+## Previous checkpoint — 28 Dec 2026
 **Phase:** Profile, account menu and personalization dashboard.
 
 ### Implemented

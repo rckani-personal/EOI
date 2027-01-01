@@ -21,6 +21,16 @@ Users can sign in with Google, Facebook (when app credentials are set), or email
 - Data store: `src/lib/account-store.ts` stores all account data (profile, preferences, saved stories, collections, magazines, events, newsletter, notifications, consents, reading history, audit log) in MySQL through Prisma. The schema and migrations in `prisma/` define the tables.
 - Set `ADMIN_EMAILS` (comma-separated) to grant the admin role at first sign-up/sign-in.
 
+## Administration console
+
+A dedicated administration console lives at `/admin` (for example `/admin/dashboard`). It gives the owner operational control over editorial, content sources, global events, users, newsletters, campaigns, partners, affiliates, revenue, AI prompts, moderation, taxonomy, analytics, integrations, system health, roles and audit logs.
+
+- Access requires a signed-in account with an admin role. An account with the `ADMIN` role, or an email listed in `ADMIN_EMAILS`, gets Super Admin. Other roles (11 in total) are assigned on `/admin/roles`.
+- Permissions are enforced on the server for pages, server actions and `/api/admin/*` APIs.
+- Sensitive actions are written to the audit log.
+- CSV exports are available from the relevant admin pages and `/api/admin/export`.
+- `/account/admin` remains as the account-focused overview.
+
 ## Database
 
 ```bash
@@ -43,7 +53,7 @@ npm run typecheck
 npm test
 ```
 
-The account tests use the MySQL database configured by `DB_*` (or `DATABASE_URL`). Start it with `docker compose up -d mysql` and apply migrations first.
+RBAC and feed-parser tests run without a database (`src/lib/admin/rbac.test.ts`, `src/lib/admin/content-ingest.test.ts`). The account tests use the MySQL database configured by `DB_*` (or `DATABASE_URL`). Start it with `docker compose up -d mysql` and apply migrations first.
 
 ## Project documents
 - [Product specification](PROJECT_SPEC.md)
@@ -53,3 +63,4 @@ The account tests use the MySQL database configured by `DB_*` (or `DATABASE_URL`
 - [API documentation](API_DOCUMENTATION.md)
 - [Development status](DEVELOPMENT_STATUS.md)
 - [Profile dashboard prompt](docs/prompts/profile-dashboard-prompt.md)
+- [Admin console prompt](docs/prompts/admin-console-prompt.md)

@@ -50,3 +50,39 @@ Implemented in `src/app/api/account/[...path]/route.ts`. All routes except admin
 | GET | `/api/account/admin/newsletter` | Admin: newsletter overview |
 
 Mutating dashboard forms use Next.js server actions in `src/app/account/actions.ts`. Server actions re-check the session and role server-side. The public magazine page `/magazines/:slug` serves PUBLIC and UNLISTED magazines only; PRIVATE magazines return 404. Auth.js routes (`/api/auth/*`) provide CSRF and OAuth state protection.
+
+
+## Administration APIs (`/api/admin/*`)
+All admin routes require a signed-in session with an admin role. Missing session returns `401`; missing permission returns `403`. Sensitive operations append an audit record. Responses never include password hashes, authentication tokens or environment secrets.
+
+| Method | Route | Permission | Purpose |
+|---|---|---|---|
+| GET | `/api/admin/me` | dashboard.view | Current admin identity, roles, permissions and visible modules |
+| GET | `/api/admin/dashboard` | dashboard.view | Business, editorial and event metrics; names unavailable metrics explicitly |
+| GET | `/api/admin/editorial` · `/api/admin/editorial/:id` | editorial.read | Article list or detail |
+| PATCH | `/api/admin/editorial/:id` | editorial.review / editorial.publish | Change article status with a workflow record |
+| GET | `/api/admin/content` | content.read | Content ingestion job history |
+| GET | `/api/admin/sources` | content.read | Content sources with health |
+| GET | `/api/admin/events` · `/api/admin/events/:id` | events.read | Event list or detail |
+| PATCH | `/api/admin/events/:id` | events.approve | Change status, approvalStatus or isFeatured |
+| GET | `/api/admin/users` | users.read | User list (safe fields only; logs an audit record) |
+| PATCH | `/api/admin/users/:id` | users.write | Suspend or reactivate an account |
+| GET | `/api/admin/taxonomy` | taxonomy.read | Categories, regions, languages, topics |
+| GET | `/api/admin/newsletters` | newsletters.read | Newsletter subscribers |
+| GET | `/api/admin/campaigns` | campaigns.read | Campaigns with delivery counts |
+| GET | `/api/admin/partners` | partners.read | Partners with link/conversion counts |
+| GET | `/api/admin/affiliates` | affiliates.read | Links and conversion list |
+| GET | `/api/admin/revenue` | revenue.read | Click count, commission totals by status and partner |
+| GET | `/api/admin/ai` | ai.read | Prompt versions and request log |
+| GET | `/api/admin/moderation` | moderation.read | Moderation cases |
+| PATCH | `/api/admin/moderation/:id` | moderation.write | Update case status and resolution |
+| GET | `/api/admin/analytics` | analytics.read | Audience, editorial, event and monetization measures for a date range |
+| GET | `/api/admin/integrations` | integrations.read | Integration status records (no secrets) |
+| GET | `/api/admin/system` | system.read | Database check, failed jobs, environment presence checks |
+| GET | `/api/admin/roles` | roles.read | Roles and assignments |
+| POST | `/api/admin/roles/assign` | roles.write | Assign an admin role to a user |
+| GET | `/api/admin/audit-logs` | audit.read | Audit records with filters and pagination |
+| PATCH | `/api/admin/commissions/:id/status` | revenue.write | Approve, pay (with payoutRef) or reject a commission |
+| GET | `/api/admin/export?resource=…` | resource-specific | CSV export: dashboard, articles, workflow, events, ingestion_jobs, users, conversions, commissions, audit |
+
+Admin UI mutations use Next.js server actions in `src/app/admin/actions.ts`. Each action re-checks the session and permission on the server.
